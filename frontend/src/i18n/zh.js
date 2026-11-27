@@ -85,6 +85,7 @@ export default {
         alreadyProcessed: '该视频已处理过，正在打开历史结果',
         alreadyProcessedSameStyle: '该音频已以相同风格处理过，请在历史记录中查看',
         completed: '图文内容生成完成',
+        publicationFailed: '内容已保存，但 GitHub 发布失败。请在保存的记录中重试发布。',
         failed: '处理失败'
     },
     result: {

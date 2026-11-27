@@ -300,7 +300,11 @@ const startProcessing = async () => {
     }
     const taskId = await saveTask(task)
     eventBus.emit('task-updated')
-    ElMessage.success(t('process.completed'))
+    if (outputRecord.publication?.status === 'failed') {
+      ElMessage.warning(t('process.publicationFailed'))
+    } else {
+      ElMessage.success(t('process.completed'))
+    }
     const savedTask = await getTaskByID(taskId)
     if (savedTask) {
       eventBus.emit('view-task', savedTask)
@@ -412,6 +416,9 @@ const startLinkProcessing = async () => {
     }
     const savedId = await saveTask(task)
     eventBus.emit('task-updated')
+    if (outputRecord.publication?.status === 'failed') {
+      ElMessage.warning(t('process.publicationFailed'))
+    }
     const savedTask = await getTaskByID(savedId)
     if (savedTask) {
       eventBus.emit('view-task', savedTask)

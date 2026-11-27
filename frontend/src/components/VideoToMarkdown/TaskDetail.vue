@@ -58,8 +58,10 @@ const retryPublication = async () => {
             </div>
         </div>
 
-        <el-button v-if="task.publication?.status === 'failed'" class="retry-publish" :icon="Upload"
-            :loading="publishing" @click="retryPublication">Retry publication</el-button>
+        <div v-if="task.publication?.status === 'failed'" class="retry-publish">
+            <span>{{ t('process.publicationFailed') }}</span>
+            <el-button :icon="Upload" :loading="publishing" @click="retryPublication">Retry publication</el-button>
+        </div>
 
         <!-- 悬浮AI助手按钮 -->
         <div class="floating-ai-btn">
@@ -157,7 +159,7 @@ const retryPublication = async () => {
     z-index: 3000;
 }
 
-.retry-publish { position: fixed; right: 100px; bottom: 40px; z-index: 3000; }
+.retry-publish { position: fixed; right: 100px; bottom: 40px; z-index: 3000; display: flex; align-items: center; gap: 8px; padding: 8px; background: white; }
 
 .floating-ai-btn .el-button {
     width: 48px;

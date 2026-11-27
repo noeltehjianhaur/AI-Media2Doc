@@ -75,6 +75,25 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["data"]["commit_sha"], "abc123")
 
+    @patch("routers.records.publish_bundle", side_effect=RuntimeError("secret-token"))
+    def test_failed_publication_preserves_record_without_leaking_error(self, _publish):
+        with self.assertLogs("routers.records", level="ERROR") as logs:
+            response = self.client.post(
+                "/api/v1/records",
+                json={
+                    "processing_mode": "audio",
+                    "transcript": "hello",
+                    "generated_content": "# Summary",
+                    "metadata": {"source_type": "upload", "original_name": "demo.mp3"},
+                    "title": "Demo",
+                    "publish": True,
+                },
+            )
+        data = response.json()["data"]
+        self.assertEqual(data["publication"]["status"], "failed")
+        self.assertIn(data["output_path"], data["files"])
+        self.assertNotIn("secret-token", response.text + str(logs.output))
+
 
 if __name__ == "__main__":
     unittest.main()
