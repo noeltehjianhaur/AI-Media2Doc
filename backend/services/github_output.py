@@ -21,8 +21,14 @@ def publish_bundle(files: Dict[str, Any], message: str) -> Dict[str, str]:
     }
 
     def request(method, path, **kwargs):
-        response = requests.request(method, f"{base}{path}", headers=headers, timeout=30, **kwargs)
-        response.raise_for_status()
+        try:
+            response = requests.request(method, f"{base}{path}", headers=headers, timeout=30, **kwargs)
+            response.raise_for_status()
+        except requests.HTTPError as error:
+            status = error.response.status_code if error.response is not None else "unknown"
+            raise ExternalServiceException("GitHub output", f"GitHub returned HTTP {status}") from error
+        except requests.RequestException as error:
+            raise ExternalServiceException("GitHub output", "Could not reach GitHub") from error
         return response.json()
 
     reference = request("GET", f"/git/ref/heads/{env.GITHUB_OUTPUT_BRANCH}")

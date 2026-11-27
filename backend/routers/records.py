@@ -1,5 +1,7 @@
 from fastapi import APIRouter
 
+from config.log import get_logger
+from core.exceptions import ExternalServiceException
 from core.response import APIResponse, success_response
 from models import OutputRecordRequest, PublishOutputRequest
 from routers.llm import create_completion
@@ -7,6 +9,7 @@ from services.github_output import publish_bundle
 from services.output_records import build_output_bundle
 
 router = APIRouter(prefix="/records", tags=["Output records"])
+logger = get_logger(__name__)
 
 
 def _generate_title(request: OutputRecordRequest) -> str:
@@ -47,7 +50,11 @@ async def create_output_record(request: OutputRecordRequest):
                 "status": "published",
                 **publish_bundle(bundle["files"], f"Add transcript record: {title}"),
             }
-        except Exception:
+        except Exception as error:
+            if isinstance(error, ExternalServiceException):
+                logger.error("GitHub publication failed: %s", error.message)
+            else:
+                logger.error("GitHub publication failed (%s)", type(error).__name__)
             publication = {
                 "status": "failed",
                 "error_code": "github_publication_failed",

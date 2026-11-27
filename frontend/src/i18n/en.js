@@ -85,6 +85,7 @@ export default {
         alreadyProcessed: 'This video was processed before, opening the saved result',
         alreadyProcessedSameStyle: 'This audio was already processed with the same style, see history',
         completed: 'Content generated successfully',
+        publicationFailed: 'Content saved, but GitHub publication failed. Retry publication from the saved record.',
         failed: 'Processing failed'
     },
     result: {
