@@ -1,7 +1,7 @@
 import { openDB, deleteDB } from 'idb'
 
 const dbName = 'videoTasksDB'
-const dbVersion = 2
+const dbVersion = 3
 
 let dbInstance = null
 
@@ -33,6 +33,10 @@ export async function initDB() {
             }
             cursor = await cursor.continue()
           }
+        }
+        if (oldVersion < 3) {
+          taskStore.deleteIndex('md5_style_mode')
+          taskStore.createIndex('md5_style_mode', ['md5', 'contentStyle', 'processingMode'], { unique: false })
         }
       }
     })
@@ -229,7 +233,7 @@ export async function resetDatabase() {
         taskStore.createIndex('createdAt', 'createdAt', { unique: false })
         taskStore.createIndex('fileName', 'fileName', { unique: false })
         taskStore.createIndex('contentStyle', 'contentStyle', { unique: false })
-        taskStore.createIndex('md5_style_mode', ['md5', 'contentStyle', 'processingMode'], { unique: true })
+        taskStore.createIndex('md5_style_mode', ['md5', 'contentStyle', 'processingMode'], { unique: false })
 
         console.log('数据库已重建');
       }
@@ -253,6 +257,20 @@ export async function getAnyTaskByMd5(md5) {
     return result
   } catch (error) {
     console.error('根据MD5获取任务失败:', error)
+    return null
+  }
+}
+
+export async function getReusableTranscription(md5, processingMode) {
+  try {
+    const db = await initDB()
+    const tasks = await db.getAllFromIndex('tasks', 'md5', md5)
+    return tasks.reverse().find(task =>
+      (task.processingMode || 'audio') === processingMode &&
+      task.originalTranscription != null
+    ) || null
+  } catch (error) {
+    console.error('Failed to find reusable transcription:', error)
     return null
   }
 }

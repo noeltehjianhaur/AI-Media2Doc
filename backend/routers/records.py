@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+import re
+
+from fastapi import APIRouter, HTTPException
 
 from config.log import get_logger
 from core.exceptions import ExternalServiceException
@@ -13,8 +15,8 @@ logger = get_logger(__name__)
 
 
 def _generate_title(request: OutputRecordRequest) -> str:
-    if request.title:
-        return request.title
+    if request.title and any(char.isalnum() for char in request.title):
+        return request.title.strip()
     prompt = (
         "Return only a concise 6-12 word title for this transcript. "
         "Do not use quotes or punctuation.\n\n"
@@ -23,12 +25,23 @@ def _generate_title(request: OutputRecordRequest) -> str:
     try:
         response = create_completion([{"role": "user", "content": prompt}], timeout=60, max_tokens=40)
         title = (response.choices[0].message.content or "").strip().strip('"')
-        if title:
+        if any(char.isalnum() for char in title) and title.lower() not in (
+            "untitled", "untitled record", "summary", "transcript"
+        ):
             return title
     except Exception:
         pass
-    words = request.generated_content.replace("#", " ").split()
-    return " ".join(words[:10]) or "Untitled Record"
+    transcript = request.transcript
+    if isinstance(transcript, list):
+        transcript = " ".join(str(item.get("text", "")) for item in transcript if isinstance(item, dict))
+    for text in (str(transcript or ""), request.generated_content):
+        for line in text.splitlines():
+            line = re.sub(r"^[\s#>*\-\d.)]+", "", line).strip()
+            if any(char.isalnum() for char in line) and not re.fullmatch(
+                r"(?:summary|transcript|generated content|mind\s*map|学习笔记|摘要|思维导图)", line, re.I
+            ):
+                return " ".join(line.split()[:10])[:160]
+    raise HTTPException(status_code=422, detail="A meaningful title or transcript is required")
 
 
 @router.post("", response_model=APIResponse)
@@ -42,14 +55,16 @@ async def create_output_record(request: OutputRecordRequest):
         metadata=request.metadata,
         visual_analysis=request.visual_analysis,
         screenshots=request.screenshots,
+        folder_name=request.folder_name,
     )
     publication = None
     if request.publish:
         try:
-            publication = {
-                "status": "published",
-                **publish_bundle(bundle["files"], f"Add transcript record: {title}"),
-            }
+            result = publish_bundle(bundle["files"], f"Add transcript record: {title}")
+            for key in ("output_path", "files", "manifest"):
+                if key in result:
+                    bundle[key] = result.pop(key)
+            publication = {"status": "published", **result}
         except Exception as error:
             if isinstance(error, ExternalServiceException):
                 logger.error("GitHub publication failed: %s", error.message)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isHtmlRecord, outputDownloadName, prepareHtmlPreview } from './outputRecord'
+import { applyPublicationResult, isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload } from './outputRecord'
 
 describe('output record helpers', () => {
     it('detects explicit HTML records', () => {
@@ -21,5 +21,26 @@ describe('output record helpers', () => {
 
         expect(preview).toContain('src="data:image/svg+xml;charset=utf-8,')
         expect(preview).not.toContain('src="diagram.svg"')
+    })
+
+    it('updates the stored path and HTML after a publication collision', () => {
+        const task = { outputPath: 'old/index.html', outputContent: 'old', publication: { status: 'failed' } }
+        applyPublicationResult(task, {
+            status: 'published', commit_sha: 'abc', output_path: 'new/index.html',
+            files: { 'new/index.html': 'new' }, manifest: { output_path: 'new/index.html' }
+        })
+        expect(task.outputPath).toBe('new/index.html')
+        expect(task.outputContent).toBe('new')
+        expect(task.outputManifest.output_path).toBe('new/index.html')
+        expect(task.publication).toEqual({ status: 'published', commit_sha: 'abc' })
+    })
+
+    it('downloads one HTML document directly while keeping multi-file records zipped', () => {
+        expect(standaloneHtmlDownload({ 'folder/index.html': '<html>one</html>' }, 'folder/index.html', '', 1))
+            .toEqual({ filename: 'index.html', content: '<html>one</html>' })
+        expect(standaloneHtmlDownload({}, '', '<html>legacy</html>', 1))
+            .toEqual({ filename: 'record_1.html', content: '<html>legacy</html>' })
+        expect(standaloneHtmlDownload({ 'index.html': '<html/>', 'image.png': 'image' }, 'index.html', '', 1))
+            .toBeNull()
     })
 })

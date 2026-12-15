@@ -1,6 +1,7 @@
 # -*- coding: UTF-8 -*-
 
-from pydantic import BaseModel, Field
+import re
+from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Any
 from enum import Enum
 
@@ -52,7 +53,19 @@ class OutputRecordRequest(BaseModel):
     visual_analysis: Optional[Dict[str, Any]] = None
     screenshots: List[Dict[str, Any]] = Field(default_factory=list)
     title: Optional[str] = None
+    folder_name: Optional[str] = None
     publish: bool = False
+
+    @field_validator("folder_name")
+    @classmethod
+    def validate_folder_name(cls, value):
+        if value == "":
+            return None
+        if value is not None and not re.fullmatch(
+            r"[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])?", value
+        ):
+            raise ValueError("folder_name must be a single safe segment of 1–64 ASCII letters, digits, _ or -")
+        return value
 
 
 class PublishOutputRequest(BaseModel):

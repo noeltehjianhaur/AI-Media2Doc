@@ -17,6 +17,7 @@ export const createOutputRecord = async (payload: {
     visualAnalysis?: Record<string, any> | null
     screenshots?: Array<{ timestamp: number; data_url: string }>
     publish?: boolean
+    folderName?: string
 }): Promise<OutputRecordResponse> => {
     const response = await httpService.request<APIResponse<OutputRecordResponse>>({
         url: '/api/v1/records',
@@ -25,6 +26,7 @@ export const createOutputRecord = async (payload: {
             processing_mode: payload.processingMode,
             transcript: payload.transcript,
             generated_content: payload.generatedContent,
+            folder_name: payload.folderName?.trim() || undefined,
             metadata: payload.metadata,
             visual_analysis: payload.visualAnalysis,
             screenshots: payload.screenshots || [],

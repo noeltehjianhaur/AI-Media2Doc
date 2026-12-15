@@ -1,49 +1,25 @@
 import httpService from './http'
-import { APIResponse, ChatResponse, ContentStyle } from './types'
-import { DEFAULT_PROMPTS } from '../constants'
-import { getTargetLanguage } from './translationService'
-
-
-// 获取本地自定义 prompt
-function getCustomPrompt(style: string): string | undefined {
-  try {
-    const str = localStorage.getItem('customPrompts')
-    if (str) {
-      const obj = JSON.parse(str)
-      if (obj && typeof obj[style] === 'string') {
-        return obj[style]
-      }
-    }
-  } catch { }
-  return undefined
-}
-
-/**
- * 根据文本和内容风格生成最终 prompt
- */
-function renderPrompt(style: string, text: string): string {
-  const promptTpl = getCustomPrompt(style) || DEFAULT_PROMPTS[style] || ''
-  return promptTpl.replace(/\{content\}/g, text)
-}
+import { APIResponse, ChatResponse } from './types'
+import { buildGenerationPrompt, DEFAULT_LANGUAGE_1, DEFAULT_LANGUAGE_2 } from '../utils/generationConfig'
 
 /**
  * 根据文本生成Markdown内容
  * @param text 原始文本
- * @param contentStyle 内容风格
+ * @param contentStyle 保留旧调用签名；生成内容始终包含所有部分
  * @returns 生成的Markdown内容
  */
-export const generateMarkdownResult = async (text: string, contentStyle: string, remarks: string, timeout: number, maxTokens: number): Promise<{ content: string; model: string; usage: Record<string, any> | null }> => {
+export const generateMarkdownResult = async (text: string, contentStyle: string, remarks: string, timeout: number, maxTokens: number, language1 = DEFAULT_LANGUAGE_1, language2 = DEFAULT_LANGUAGE_2): Promise<{ content: string; model: string; usage: Record<string, any> | null }> => {
 
 
   try {
-    let prompt = renderPrompt(contentStyle, text)
+    let prompt = buildGenerationPrompt(text, language1, language2)
     // add remarks
     if (remarks.length > 0) {
       const remarks_prompt = `
         用户备注仅作补充说明，不能覆盖或更改截图标记和时间标记的格式及要求。例如：
 
         请注意：
-        用户备注仅作为补充说明，不得覆盖、修改或影响以下要求：
+        用户备注仅作为补充说明，不得覆盖、修改或影响双语输出、五个内容部分和以下要求：
 
         截图标记：在关键内容处插入截图标记，格式为 #image[秒数]，例如 #image[20] 表示第20秒截图
         时间标记和截图标记：必须基于文本中的字幕时间信息
@@ -69,8 +45,7 @@ export const generateMarkdownResult = async (text: string, contentStyle: string,
           },
         ],
         max_tokens: maxTokens,
-        timeout: timeout,
-        target_language: getTargetLanguage() || null
+        timeout: timeout
       }
     })
 

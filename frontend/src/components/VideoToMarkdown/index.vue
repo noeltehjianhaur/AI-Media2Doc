@@ -11,9 +11,10 @@ import { submitLinkTask } from '../../apis/linkService'
 import { translateText, getTargetLanguage } from '../../apis/translationService'
 import { calculateMD5 } from '../../utils/md5'
 import { getAudioUploadUrl, uploadFile } from '../../apis'
-import { saveTask, checkTaskExistsByMd5AndStyle, getAnyTaskByMd5, getTaskByID } from '../../utils/db'
+import { saveTask, getTaskByID, getReusableTranscription } from '../../utils/db'
 import { eventBus } from '../../utils/eventBus'
 import { createOutputRecord } from '../../apis/outputRecordService'
+import { DEFAULT_LANGUAGE_1, DEFAULT_LANGUAGE_2, isSafeFolderName } from '../../utils/generationConfig'
 
 const stepDefs = [
   { titleKey: 'steps.initFfmpeg', icon: 'Promotion', status: 'wait' },
@@ -35,8 +36,10 @@ const isProcessing = ref(false)
 const file = ref(null)
 const fileName = ref('')
 const linkUrl = ref('')
-const showStyleSelector = ref(false)
-const style = ref('')
+const style = 'unified'
+const language1 = ref(DEFAULT_LANGUAGE_1)
+const language2 = ref(DEFAULT_LANGUAGE_2)
+const folderName = ref('')
 const remarks = ref('')
 const llmTimeout = ref(120)
 const llmMaxTokens = ref(8192)
@@ -73,8 +76,7 @@ const resetAll = () => {
   file.value = null
   fileName.value = ''
   linkUrl.value = ''
-  showStyleSelector.value = false
-  style.value = ''
+  folderName.value = ''
   showStartButton.value = false
   audioData.value = null
   audioUrl.value = ''
@@ -100,7 +102,6 @@ const handleFileSelected = async (f) => {
   fileMd5.value = await calculateMD5(new Uint8Array(await f.arrayBuffer()))
   md5Calculating.value = false
   if (isMP3File(f)) processingMode.value = 'audio'
-  showStyleSelector.value = true
 }
 
 
@@ -114,11 +115,6 @@ const handleLLMTimeoutChange = (val) => {
 
 const handleLLMMaxTokensChange = (val) => {
   llmMaxTokens.value = val
-}
-
-const handleStyleSelected = (val) => {
-  style.value = val
-  showStartButton.value = true
 }
 
 const handleProcessingModeChange = (value) => {
@@ -162,7 +158,7 @@ const applyTargetLanguage = async (segments) => {
 }
 
 const startProcessing = async () => {
-  if (!file.value || !style.value) return
+  if (!file.value || !isSafeFolderName(folderName.value)) return
   if (processingMode.value === 'audio_video' && file.value.size > getVideoApiMaxSize() * 1024 * 1024) {
     ElMessage.error(t('upload.videoTooLarge', { size: getVideoApiMaxSize() }))
     return
@@ -202,28 +198,13 @@ const startProcessing = async () => {
     updateStepStatus(1, 'success')
 
     audioFilename.value = sourceFilename
-    const exists = await checkTaskExistsByMd5AndStyle(sourceMd5, style.value, processingMode.value)
-    if (exists) {
-      const existingTask = await getAnyTaskByMd5(sourceMd5)
-      isProcessing.value = false
-      showStartButton.value = false
-      if (existingTask && existingTask.contentStyle === style.value && (existingTask.processingMode || 'audio') === processingMode.value && existingTask.markdownContent) {
-        ElMessage.info(t('process.alreadyProcessed'))
-        eventBus.emit('view-task', existingTask)
-      } else {
-        ElMessage.warning(t('process.alreadyProcessedSameStyle'))
-      }
-      return
-    }
-
-    updateStepStatus(3, 'processing')
-    const existingTask = await getAnyTaskByMd5(sourceMd5)
-    if (existingTask && (existingTask.processingMode || 'audio') === processingMode.value && existingTask.transcriptionText) {
-      transcriptionText.value = existingTask.transcriptionText
-      visualAnalysis.value = existingTask.visualAnalysis || null
-      providerUsage.value = existingTask.usage || {}
-      textTranscribed.value = true
-      updateStepStatus(3, 'success')
+    const reusable = keepSourceMedia.value ? null : await getReusableTranscription(sourceMd5, processingMode.value)
+    let originalTranscription
+    if (reusable) {
+      originalTranscription = reusable.originalTranscription
+      visualAnalysis.value = reusable.visualAnalysis || null
+      providerUsage.value = reusable.transcriptionUsage || {}
+      updateStepStatus(2, 'success')
     } else {
       updateStepStatus(2, 'processing')
       const uploadUrl = await getAudioUploadUrl(audioFilename.value)
@@ -232,19 +213,21 @@ const startProcessing = async () => {
       updateStepStatus(2, 'success')
 
       updateStepStatus(3, 'processing')
-      const taskId = await submitAsrTask(audioFilename.value, processingMode.value, fileName.value, keepSourceMedia.value)
-      const result = await pollAsrTaskDetails(taskId)
-      transcriptionText.value = await applyTargetLanguage(result.result)
+      const asrTaskId = await submitAsrTask(audioFilename.value, processingMode.value, fileName.value, keepSourceMedia.value)
+      const result = await pollAsrTaskDetails(asrTaskId)
+      originalTranscription = result.result
       visualAnalysis.value = result.visual_analysis || null
       providerUsage.value = result.usage || {}
-      textTranscribed.value = true
-      updateStepStatus(3, 'success')
-      eventBus.emit('transcription-completed')
     }
+    const transcriptionUsage = providerUsage.value
+    transcriptionText.value = await applyTargetLanguage(originalTranscription)
+    textTranscribed.value = true
+    updateStepStatus(3, 'success')
+    eventBus.emit('transcription-completed')
 
     updateStepStatus(4, 'processing')
     const processedText = formatTranscript(transcriptionText.value)
-    const generation = await generateMarkdownResult(processedText, style.value, remarks.value, llmTimeout.value, llmMaxTokens.value)
+    const generation = await generateMarkdownResult(processedText, style, remarks.value, llmTimeout.value, llmMaxTokens.value, language1.value, language2.value)
     const md = generation.content
     providerUsage.value = { transcription: providerUsage.value, generation: { model: generation.model, ...generation.usage } }
     const imageTimeRegex = /#image\[(\d+)\]/g
@@ -267,16 +250,18 @@ const startProcessing = async () => {
     const outputRecord = await createOutputRecord({
       processingMode: processingMode.value,
       transcript: transcriptionText.value,
-      generatedContent: markdownContent.value,
+      generatedContent: contentWithMarkers,
       visualAnalysis: visualAnalysis.value,
       screenshots: capturedScreenshots.value,
       publish: publishOutput.value,
+      folderName: folderName.value,
       metadata: {
         source_type: 'upload',
         original_name: fileName.value,
         detected_language: visualAnalysis.value?.detected_language,
         target_language: getTargetLanguage(),
-        content_style: style.value,
+        language_1: language1.value,
+        language_2: language2.value,
         model: providerUsage.value?.transcription?.model || providerUsage.value?.generation?.model,
         usage: providerUsage.value
       }
@@ -286,13 +271,16 @@ const startProcessing = async () => {
       fileName: fileName.value,
       md5: sourceMd5,
       transcriptionText: transcriptionText.value,
+      originalTranscription,
+      transcriptionUsage,
       markdownContent: markdownContent.value,
-      contentStyle: style.value,
+      contentStyle: style,
       processingMode: processingMode.value,
-      outputFormat: processingMode.value === 'audio_video' ? 'html' : 'markdown',
+      outputFormat: /\.html?$/i.test(outputRecord.output_path) ? 'html' : 'markdown',
       outputPath: outputRecord.output_path,
       outputContent: outputRecord.files[outputRecord.output_path],
       outputFiles: outputRecord.files,
+      outputManifest: outputRecord.manifest,
       visualAnalysis: visualAnalysis.value,
       usage: providerUsage.value,
       publication: outputRecord.publication,
@@ -342,11 +330,10 @@ const handleLinkSubmitted = async (url) => {
   resetAll()
   linkUrl.value = url
   fileName.value = url
-  showStyleSelector.value = true
 }
 
 const startLinkProcessing = async () => {
-  if (!linkUrl.value || !style.value) return
+  if (!linkUrl.value || !isSafeFolderName(folderName.value)) return
   isProcessing.value = true
   steps.value = stepDefs.map(s => ({ ...s }))
   try {
@@ -369,10 +356,12 @@ const startLinkProcessing = async () => {
     updateStepStatus(4, 'processing')
     const generation = await generateMarkdownResult(
       formatTranscript(transcriptionText.value),
-      style.value,
+      style,
       remarks.value,
       llmTimeout.value,
-      llmMaxTokens.value
+      llmMaxTokens.value,
+      language1.value,
+      language2.value
     )
     const md = generation.content
     providerUsage.value = { transcription: providerUsage.value, generation: { model: generation.model, ...generation.usage } }
@@ -383,15 +372,17 @@ const startLinkProcessing = async () => {
     const outputRecord = await createOutputRecord({
       processingMode: processingMode.value,
       transcript: transcriptionText.value,
-      generatedContent: markdownContent.value,
+      generatedContent: md,
       visualAnalysis: visualAnalysis.value,
       publish: publishOutput.value,
+      folderName: folderName.value,
       metadata: {
         source_type: 'link',
         source_url: linkUrl.value,
         detected_language: visualAnalysis.value?.detected_language,
         target_language: getTargetLanguage(),
-        content_style: style.value,
+        language_1: language1.value,
+        language_2: language2.value,
         model: providerUsage.value?.transcription?.model || providerUsage.value?.generation?.model,
         usage: providerUsage.value
       }
@@ -402,12 +393,13 @@ const startLinkProcessing = async () => {
       md5: `link-${Date.now()}`,
       transcriptionText: transcriptionText.value,
       markdownContent: markdownContent.value,
-      contentStyle: style.value,
+      contentStyle: style,
       processingMode: processingMode.value,
-      outputFormat: processingMode.value === 'audio_video' ? 'html' : 'markdown',
+      outputFormat: /\.html?$/i.test(outputRecord.output_path) ? 'html' : 'markdown',
       outputPath: outputRecord.output_path,
       outputContent: outputRecord.files[outputRecord.output_path],
       outputFiles: outputRecord.files,
+      outputManifest: outputRecord.manifest,
       visualAnalysis: visualAnalysis.value,
       usage: providerUsage.value,
       sourceUrl: linkUrl.value,
@@ -534,9 +526,13 @@ const stepText = computed(() => {
       <!-- 步骤1：上传/风格选择/文件信息，始终显示，除非正在处理或有结果 -->
       <div v-if="!isProcessing && !markdownContent" class="component-wrapper">
         <UploadSection :ffmpeg-loading="ffmpegLoading" :is-processing="isProcessing" :file="file" :file-name="fileName"
-          :file-size="fileSize" :file-md5="fileMd5" :md5-calculating="md5Calculating" :style="style"
+          :file-size="fileSize" :file-md5="fileMd5" :md5-calculating="md5Calculating"
           :link-url="linkUrl" @file-selected="handleFileSelected" @link-submitted="handleLinkSubmitted"
-          @update:style="handleStyleSelected" @start-process="handleStartProcess"
+          @start-process="handleStartProcess"
+          :folder-name="folderName" :language-1="language1" :language-2="language2"
+          @update:folder-name="value => folderName = value"
+          @update:language1="value => language1 = value"
+          @update:language2="value => language2 = value"
           :processing-mode="processingMode" :keep-source-media="keepSourceMedia" :publish-output="publishOutput"
           @update:processing-mode="handleProcessingModeChange"
           @update:keep-source-media="value => keepSourceMedia = value"

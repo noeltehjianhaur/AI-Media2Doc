@@ -92,6 +92,23 @@ python app.py
 - `POST /api/v1/llm/translation` — 将转写文本翻译为目标语言
 - `POST /api/v1/llm/markdown-generation` — 生成图文内容, 可传 `target_language` 指定输出语言
 
+### 转写输出
+
+上传文件或提交链接后，可以选择两种输出语言并填写可选的文件夹名称；留空时根据内容生成标题。
+生成的一个独立 HTML 文档包含两种语言的学习笔记、小红书、微信公众号文章、摘要和思维导图，
+以及嵌入的可视化内容。链接来源会记录原始 URL；直接上传不会记录来源 URL。
+输出路径遵循 `records/audio-video/YYYY/MM/<标题>-YYYYMMDD-HHMMSS-NN/index.html`：
+日期时间使用录制时间（UTC），不可用时使用创建时间（UTC），冲突序号从 `00` 开始。
+清单元数据包含在 HTML 和接口响应中，不需要额外的清单文件。`files` 中对应 HTML
+路径的值为 `null`：文件不能在自身内包含其最终内容的校验和。`publication_commit_sha`
+同样为 `null`；实际提交 SHA 在发布响应的 `commit_sha` 中返回，避免循环依赖。
+`folder_name` 是可选的单段路径前缀（1–64 个 ASCII 字母、数字、`_` 或 `-`，首尾必须为字母或数字）。
+音频与音视频都使用上述路径；冲突时发布接口会返回更新后的 `output_path`、`files` 和 `manifest`。
+
+GitHub Copilot 云代理在 GitHub 上工作，不需要桌面保持在线。应用本身的转写任务目前在
+后端进程内运行，前端负责生成和保存输出；使用应用时仍需保持服务和浏览器运行，进程重启后
+无法恢复进行中的任务。GitHub 输出发布需要单独配置上述凭据和仓库权限。
+
 ### FAQ
 - ❓: 如何使用 ChatGPT, Claude 等第三方大模型。
 - 后端统一使用 OpenAI SDK 调用。你可以把 `OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY` 和 `OPENROUTER_MODEL_ID` 替换成任意 OpenAI 兼容的服务商。注意音频转写需要服务商支持音频输入。

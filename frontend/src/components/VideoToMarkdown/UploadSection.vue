@@ -1,9 +1,11 @@
 <script setup>
-import { ElUpload, ElIcon, ElMessage, ElRadioGroup, ElRadioButton, ElInput, ElInputNumber, ElCollapse, ElCollapseItem, ElTooltip, ElButton, ElSwitch } from 'element-plus'
+import { ElUpload, ElIcon, ElMessage, ElRadioGroup, ElRadioButton, ElInput, ElSelect, ElOption, ElTooltip, ElButton, ElSwitch } from 'element-plus'
 import { UploadFilled, VideoCamera, Promotion, RefreshRight, Loading, Setting, Link } from '@element-plus/icons-vue'
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import RemarksInput from '../common/RemarksInput.vue'
+import { TARGET_LANGUAGES } from '../../apis/translationService'
+import { isSafeFolderName } from '../../utils/generationConfig'
 
 const { t } = useI18n()
 
@@ -24,8 +26,9 @@ const props = defineProps({
   fileName: String,
   fileSize: Number,
   fileMd5: String,
-  style: String,
-  showStyleSelector: Boolean,
+  folderName: { type: String, default: '' },
+  language1: { type: String, required: true },
+  language2: { type: String, required: true },
   disabled: Boolean,
   md5Calculating: {
     type: Boolean,
@@ -61,7 +64,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['file-selected', 'link-submitted', 'update:style', 'update:remarks', 'update:timeout', 'update:maxTokens', 'update:processingMode', 'update:keepSourceMedia', 'update:publishOutput', 'start-process', 'reset'])
+const emit = defineEmits(['file-selected', 'link-submitted', 'update:folderName', 'update:language1', 'update:language2', 'update:remarks', 'update:timeout', 'update:maxTokens', 'update:processingMode', 'update:keepSourceMedia', 'update:publishOutput', 'start-process', 'reset'])
 
 const hasSource = computed(() => !!props.file || !!props.linkUrl)
 const linkInput = ref('')
@@ -144,11 +147,6 @@ const styleList = [
   { label: 'cc', name: 'styles.cc', icon: new URL('../../assets/字幕.svg', import.meta.url).href },
 ]
 
-const localStyle = ref(props.style || '')
-watch(() => props.style, v => { localStyle.value = v })
-const handleStyleChange = (val) => {
-  emit('update:style', val)
-}
 const handleStart = () => {
   emit('start-process')
 }
@@ -294,22 +292,34 @@ const handleMaxTokensChange = (val) => {
               <label><el-switch :model-value="publishOutput" @change="value => emit('update:publishOutput', value)" /> {{ t('upload.publishOutput') }}</label>
             </div>
           </div>
-          <div class="style-selector-wrapper style-selector-flex">
-            <el-radio-group v-model="localStyle" :disabled="isProcessing" @change="handleStyleChange" size="large"
-              class="style-radio-group-flex">
-              <el-radio-button v-for="item in styleList" :key="item.label" :value="item.label"
-                class="style-radio-btn-flex" :disabled="item.label === 'cc'">
-                <img :src="item.icon" :alt="t(item.name)" class="style-radio-icon" />
-                {{ t(item.name) }}
-              </el-radio-button>
-            </el-radio-group>
+          <div class="generation-options">
+            <label>
+              {{ t('upload.language1') }}
+              <el-select :model-value="language1" :disabled="isProcessing" @change="value => emit('update:language1', value)">
+                <el-option v-for="item in TARGET_LANGUAGES.filter(item => item.value)" :key="item.value"
+                  :value="item.value" :label="t(item.labelKey)" />
+              </el-select>
+            </label>
+            <label>
+              {{ t('upload.language2') }}
+              <el-select :model-value="language2" :disabled="isProcessing" @change="value => emit('update:language2', value)">
+                <el-option v-for="item in TARGET_LANGUAGES.filter(item => item.value)" :key="item.value"
+                  :value="item.value" :label="t(item.labelKey)" />
+              </el-select>
+            </label>
+            <label>
+              {{ t('upload.folderName') }}
+              <el-input :model-value="folderName" :disabled="isProcessing" maxlength="64"
+                :placeholder="t('upload.folderNamePlaceholder')" @update:model-value="value => emit('update:folderName', value)" />
+            </label>
+            <p v-if="!isSafeFolderName(folderName)" role="alert" class="folder-error">{{ t('upload.invalidFolderName') }}</p>
           </div>
           <RemarksInput v-model="localRemarks" :timeout="localTimeout" :max-tokens="localMaxTokens"
             :disabled="isProcessing" @update:modelValue="handleRemarksChange" @update:timeout="handleTimeoutChange"
             @update:maxTokens="handleMaxTokensChange" :placeholder="t('upload.remarksPlaceholder')" />
         </div>
         <div class="file-action-row">
-          <el-button class="start-process-btn" :disabled="!localStyle || isProcessing" @click="handleStart">
+          <el-button class="start-process-btn" :disabled="!isSafeFolderName(folderName) || md5Calculating || isProcessing" @click="handleStart">
             <el-icon class="plane-icon">
               <Promotion />
             </el-icon>
@@ -329,6 +339,25 @@ const handleMaxTokensChange = (val) => {
 </template>
 
 <style scoped>
+.generation-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.generation-options label {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.folder-error {
+  color: #b42318;
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .link-input-section {
   width: 100%;
   margin-top: 18px;

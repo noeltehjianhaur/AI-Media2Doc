@@ -70,7 +70,7 @@ import DOMPurify from 'dompurify'
 import JSZip from 'jszip'
 import { useI18n } from 'vue-i18n'
 import MindMapViewer from './MindMapViewer.vue'
-import { isHtmlRecord, outputDownloadName, prepareHtmlPreview } from '../../utils/outputRecord'
+import { isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload } from '../../utils/outputRecord'
 
 const { t } = useI18n()
 
@@ -228,24 +228,31 @@ const downloadContent = async () => {
     let filename, type
     let downloadValue = props.content
     if (isHtmlOutput.value) {
-        const zip = new JSZip()
-        for (const [path, value] of Object.entries(props.outputFiles)) {
-            const relativePath = path.includes('/records/') ? path.split('/records/').pop() : path
-            if (typeof value === 'object' && value.encoding === 'base64') {
-                zip.file(relativePath, value.content, { base64: true })
-            } else {
-                zip.file(relativePath, String(value))
+        const standalone = standaloneHtmlDownload(props.outputFiles, props.outputPath, props.outputContent, props.taskId)
+        if (standalone) {
+            filename = standalone.filename
+            type = 'text/html;charset=utf-8'
+            downloadValue = standalone.content
+        } else {
+            const zip = new JSZip()
+            for (const [path, value] of Object.entries(props.outputFiles)) {
+                const relativePath = path.includes('/records/') ? path.split('/records/').pop() : path
+                if (typeof value === 'object' && value.encoding === 'base64') {
+                    zip.file(relativePath, value.content, { base64: true })
+                } else {
+                    zip.file(relativePath, String(value))
+                }
             }
+            const blob = await zip.generateAsync({ type: 'blob' })
+            const baseName = outputDownloadName(props.outputPath, props.taskId, 'html').replace(/\.html$/, '')
+            const url = URL.createObjectURL(blob)
+            const anchor = document.createElement('a')
+            anchor.href = url
+            anchor.download = `${baseName}.zip`
+            anchor.click()
+            URL.revokeObjectURL(url)
+            return
         }
-        const blob = await zip.generateAsync({ type: 'blob' })
-        const baseName = outputDownloadName(props.outputPath, props.taskId, 'html').replace(/\.html$/, '')
-        const url = URL.createObjectURL(blob)
-        const anchor = document.createElement('a')
-        anchor.href = url
-        anchor.download = `${baseName}.zip`
-        anchor.click()
-        URL.revokeObjectURL(url)
-        return
     } else if (isContentMindMap.value) {
         filename = `mindmap_${props.taskId}.json`
         type = 'application/json'

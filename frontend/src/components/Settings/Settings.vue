@@ -7,12 +7,6 @@
                     <h3>{{ t('settings.title') }}</h3>
                 </div>
                 <ul class="sidebar-menu">
-                    <li :class="{ active: activeMenu === 'style' }" @click="activeMenu = 'style'">
-                        <el-icon>
-                            <Document />
-                        </el-icon>
-                        <span>{{ t('settings.style') }}</span>
-                    </li>
                     <li :class="{ active: activeMenu === 'language' }" @click="activeMenu = 'language'">
                         <el-icon>
                             <ChatLineSquare />
@@ -60,7 +54,6 @@
                     <h2>{{ getMenuTitle() }}</h2>
                 </div>
                 <div class="content-body">
-                    <SettingsStyle v-if="activeMenu === 'style'" />
                     <SettingsLanguage v-if="activeMenu === 'language'" />
                     <SettingsPassword v-if="activeMenu === 'password'" />
                     <SettingsScreenshot v-if="activeMenu === 'screenshot'" />
@@ -76,9 +69,8 @@
 
 <script setup>
 import { ref, watch, defineProps, defineEmits } from 'vue'
-import { Document, Lock, Picture, Setting, InfoFilled, Link, ChatLineSquare, DataAnalysis } from '@element-plus/icons-vue'
+import { Lock, Picture, Setting, InfoFilled, Link, ChatLineSquare, DataAnalysis } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
-import SettingsStyle from './SettingsStyle.vue'
 import SettingsLanguage from './SettingsLanguage.vue'
 import SettingsPassword from './SettingsPassword.vue'
 import SettingsScreenshot from './SettingsScreenshot.vue'
@@ -105,10 +97,9 @@ function handleClose() {
     visible.value = false
 }
 
-const activeMenu = ref('style')
+const activeMenu = ref('language')
 
 const menuTitleKeys = {
-    style: 'settings.style',
     language: 'settings.language.title',
     password: 'settings.password',
     screenshot: 'settings.screenshot',

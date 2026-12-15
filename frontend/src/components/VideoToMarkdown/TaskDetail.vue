@@ -9,6 +9,7 @@ import { ElMessage } from 'element-plus'
 import { publishOutputRecord } from '../../apis/outputRecordService'
 import { updateTask } from '../../utils/db'
 import { eventBus } from '../../utils/eventBus'
+import { applyPublicationResult } from '../../utils/outputRecord'
 
 const { t } = useI18n()
 
@@ -31,7 +32,8 @@ const publishing = ref(false)
 const retryPublication = async () => {
     publishing.value = true
     try {
-        props.task.publication = await publishOutputRecord(props.task.outputPath || props.task.fileName, props.task.outputFiles)
+        const result = await publishOutputRecord(props.task.outputPath || props.task.fileName, props.task.outputFiles)
+        applyPublicationResult(props.task, result)
         await updateTask(props.task)
         eventBus.emit('task-updated')
         ElMessage.success('Output published')

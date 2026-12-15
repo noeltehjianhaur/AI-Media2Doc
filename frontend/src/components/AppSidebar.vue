@@ -56,6 +56,7 @@ const getStyleIcon = (style) => {
 }
 
 const styleColorMap = {
+    unified: '#409EFF',
     note: '#409EFF',
     summary: '#67C23A',
     xiaohongshu: '#FE2C55',

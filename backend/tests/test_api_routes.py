@@ -62,7 +62,38 @@ class ApiRouteTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.json()["data"]["output_path"].endswith(".md"))
+        self.assertTrue(response.json()["data"]["output_path"].endswith("/index.html"))
+
+    def test_output_folder_validation(self):
+        payload = {"transcript": "hello", "generated_content": "summary", "metadata": {}, "title": "Demo"}
+        for folder in ("../escape", "-hidden", "a/b", "a" * 65):
+            self.assertEqual(self.client.post("/api/v1/records", json={**payload, "folder_name": folder}).status_code, 422)
+        response = self.client.post("/api/v1/records", json={**payload, "folder_name": "Team_1"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("/Team_1-", response.json()["data"]["output_path"])
+
+    @patch("routers.records.create_completion", side_effect=RuntimeError("unavailable"))
+    def test_title_fallback_uses_transcript_and_rejects_empty(self, _completion):
+        response = self.client.post("/api/v1/records", json={
+            "transcript": "深度学习的实际应用", "generated_content": "# Summary", "metadata": {},
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["title"], "深度学习的实际应用")
+        response = self.client.post("/api/v1/records", json={
+            "transcript": "", "generated_content": "# Summary", "metadata": {},
+        })
+        self.assertEqual(response.status_code, 422)
+
+    @patch("routers.records.create_completion", side_effect=RuntimeError("unavailable"))
+    def test_punctuation_title_falls_back_to_transcript(self, _completion):
+        response = self.client.post("/api/v1/records", json={
+            "title": "!!!", "transcript": "Actual words", "generated_content": "# Summary", "metadata": {},
+        })
+        self.assertEqual(response.json()["data"]["title"], "Actual words")
+        response = self.client.post("/api/v1/records", json={
+            "title": "...", "transcript": "...", "generated_content": "!!!", "metadata": {},
+        })
+        self.assertEqual(response.status_code, 422)
 
     @patch("routers.records.publish_bundle")
     def test_existing_bundle_can_retry_publication(self, publish):
@@ -74,6 +105,19 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["data"]["commit_sha"], "abc123")
+
+    @patch("routers.records.publish_bundle")
+    def test_create_returns_reconciled_published_bundle(self, publish):
+        publish.return_value = {"commit_sha": "abc", "output_path": "new/index.html",
+                                "files": {"new/index.html": "new"}, "manifest": {"output_path": "new/index.html"}}
+        response = self.client.post("/api/v1/records", json={
+            "title": "Demo", "transcript": "hello", "generated_content": "summary", "metadata": {}, "publish": True,
+        })
+        data = response.json()["data"]
+        self.assertEqual(data["output_path"], "new/index.html")
+        self.assertEqual(data["manifest"]["output_path"], data["output_path"])
+        self.assertEqual(data["files"], {"new/index.html": "new"})
+        self.assertEqual(data["publication"]["commit_sha"], "abc")
 
     @patch("routers.records.publish_bundle", side_effect=RuntimeError("secret-token"))
     def test_failed_publication_preserves_record_without_leaking_error(self, _publish):

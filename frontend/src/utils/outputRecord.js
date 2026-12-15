@@ -7,6 +7,27 @@ export const outputDownloadName = (outputPath, taskId, format) => {
     return `record_${taskId}.${format === 'html' ? 'html' : 'md'}`
 }
 
+export const applyPublicationResult = (task, result) => {
+    const { output_path, files, manifest, ...publication } = result
+    task.publication = publication
+    if (output_path && files) {
+        task.outputPath = output_path
+        task.outputFiles = files
+        task.outputContent = files[output_path] || ''
+    }
+    if (manifest) task.outputManifest = manifest
+}
+
+export const standaloneHtmlDownload = (files, outputPath, outputContent, taskId) => {
+    const entries = Object.entries(files || {})
+    if (entries.length > 1) return null
+    const [path, content] = entries[0] || []
+    return {
+        filename: outputDownloadName(outputPath || path, taskId, 'html'),
+        content: typeof content === 'string' ? content : outputContent || ''
+    }
+}
+
 export const prepareHtmlPreview = (html, outputPath, outputFiles) => {
     let preview = html || ''
     const outputDirectory = String(outputPath || '').split('/').slice(0, -1).join('/')

@@ -6,7 +6,7 @@
 </h1>
 
 <p align="center">
-    <em>Based on AI large models, convert videos and audios to various document styles like Xiaohongshu/WeChat Official Account/Knowledge Notes/Mind Maps with one click.</em>
+    <em>Convert video and audio into one bilingual HTML document with notes, articles, a summary, and a mind map.</em>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 ### 📖 Introduction
 
-AI Media2Doc Assistant is a web tool based on AI large models that converts videos and audios to various document styles with one click. No login or registration required, with both frontend and backend supporting local deployment. Experience AI video/audio to styled document conversion services at an extremely low cost - I spent just five dollars for a month of development and testing.
+AI Media2Doc Assistant is a web tool based on AI large models that converts video and audio into a unified bilingual document. No login or registration is required, and both frontend and backend support local deployment.
 
 ### ✨ Core Features
 
@@ -30,10 +30,10 @@ AI Media2Doc Assistant is a web tool based on AI large models that converts vide
 - 🔒 **Privacy Protection**: No login or registration required, task records saved locally.
 - 💻 **Frontend Processing**: Uses ffmpeg wasm technology, no need to install ffmpeg locally.
 - � **Multilingual Transcription**: The spoken language is auto-detected and transcribed in that same language.
-- 🌐 **Target-Language Translation**: Pick an output language in Settings to translate the transcript and generated document.
+- 🌐 **Bilingual Output**: Generate all five sections in two selected languages, English and Simplified Chinese by default, in one HTML document.
 - 🗣️ **Interface Language Switch**: Toggle the whole UI between English and Simplified Chinese.
 - 🔗 **Video Link Transcription**: Paste a video or web page link (e.g. Xiaohongshu, YouTube, Facebook) to transcribe it.
-- �🎯 **Multiple Style Support**: Supports various document styles like Xiaohongshu/WeChat Official Account/Knowledge Notes/Mind Maps/Content Summaries.
+- 🎯 **Unified Document**: Includes study notes, Xiaohongshu, WeChat articles, a summary, and a mind map for each language.
 - 🤖 **AI Conversation**: Supports secondary Q&A based on video content.
 - 🤖 **Local Deployment Friendly**: With basic development knowledge, you can get it running in no time.
 - 🐳 **One-Click Deployment**: Supports one-click deployment with Docker.
@@ -128,7 +128,8 @@ browser's task history. The saved record does not need to be transcribed again.
 ### Features
 
 - **Multilingual transcription** – the spoken language is auto-detected and the transcript is produced in that same language.
-- **Target-language translation** – pick an output language under **Settings → Language** to translate the transcript and generated document.
+- **Bilingual document** – choose two output languages; one HTML document contains all five sections in both languages.
+- **Output folder** – optionally name the record folder using 1–64 ASCII letters, digits, underscores, or hyphens, beginning and ending with a letter or digit. Leave it blank to use a sanitized title; a timestamp and, when needed, a collision suffix are added.
 - **Interface language** – switch the whole UI between English and Simplified Chinese under **Settings → Language**.
 - **File upload** – MP4, MOV, AVI, MKV, WebM and MP3 are supported.
 - **Video link transcription** – paste a video or web page link on the upload screen. Success depends on platform restrictions; some sites block downloads.
@@ -161,6 +162,45 @@ Generated mind maps can be exported to third-party platforms for editing and opt
 
 - [Backend Local Deployment](./backend/README.md)
 - [Frontend Local Deployment](./frontend/README.md)
+
+### VS Code workspace-open Git synchronization
+
+The workspace includes an automatic folder-open task, not an agent-start hook.
+It runs only when VS Code permits automatic tasks: review the task and trust the
+workspace and its Git configuration, then explicitly allow automatic tasks when
+prompted. Use **Tasks: Manage Automatic Tasks in Folder** to deny or later revoke
+permission. Without permission, no automatic sync runs. It requires `git` and
+`python3` on VS Code's PATH; the task runs wherever the workspace is hosted
+(including a remote VS Code host).
+
+On opening, it checks that the current branch has one configured remote branch
+upstream and that the index and working tree are clean, including untracked
+files. It refuses detached HEADs, index entries marked skip-worktree or
+assume-unchanged, submodules, and divergent or incomplete history. It fetches
+only that upstream into a new backup ref without updating remote-tracking refs.
+If behind, it fast-forwards without overwriting ignored files; if ahead or equal,
+it leaves the branch alone. It never pushes, creates commits or stashes, rebases,
+or merges divergent history. Git may run configured hooks, filters, credential
+helpers or remote helpers, so only allow the task in a trusted repository.
+
+Each attempt that reaches the fetch first records the original HEAD under
+`refs/workspace-sync/<id>/before`; fetched upstream commits are retained at
+`refs/workspace-sync/<id>/remote`. These refs accumulate until manually removed
+with `git update-ref -d <ref>`; inspect them with
+`git for-each-ref refs/workspace-sync/`. Dirty and untracked work is not stashed
+or changed. Git refuses a fast-forward that would overwrite ignored files.
+Do not edit the repository concurrently while syncing: Git's normal locking is
+not a transaction over external changes, hooks, and remote operations. Failures
+(including offline, authentication, and blocked updates) appear
+in the task terminal with a nonzero exit; inspect the terminal and resolve them
+manually. Fetch may have succeeded even when a later step fails.
+
+On Windows, if Python is installed as `python` rather than `python3`, change
+the task's `command` to `python` (or to the path of your Python interpreter).
+This VS Code task is not a cloud-agent lifecycle hook. A cloud coding agent runs
+only for its assigned session and does not keep the application or this sync
+task running; application availability depends on the deployed frontend, backend,
+and their hosting environment.
 
 ### 📄 License
 
