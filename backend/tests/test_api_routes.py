@@ -72,6 +72,19 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("/Team_1-", response.json()["data"]["output_path"])
 
+    @patch("routers.records.create_completion")
+    def test_automatic_folder_uses_generated_heading_without_another_completion(self, completion):
+        response = self.client.post("/api/v1/records", json={
+            "transcript": "Welcome back everyone",
+            "generated_content": "\n# Solar Storage Costs\n## English\n### Summary\nBattery prices",
+            "metadata": {"created_at": "2026-01-01T00:30:00+01:00"},
+        })
+        self.assertEqual(response.status_code, 200)
+        data = response.json()["data"]
+        self.assertEqual(data["title"], "Solar Storage Costs")
+        self.assertEqual(data["output_path"], "records/audio-video/2025/12/solar-storage-costs-20251231-233000-00/index.html")
+        completion.assert_not_called()
+
     @patch("routers.records.create_completion", side_effect=RuntimeError("unavailable"))
     def test_title_fallback_uses_transcript_and_rejects_empty(self, _completion):
         response = self.client.post("/api/v1/records", json={

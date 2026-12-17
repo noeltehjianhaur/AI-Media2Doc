@@ -129,7 +129,7 @@ browser's task history. The saved record does not need to be transcribed again.
 
 - **Multilingual transcription** – the spoken language is auto-detected and the transcript is produced in that same language.
 - **Bilingual document** – one HTML document contains all five sections in both languages. Set **Language 1** and **Language 2** defaults under **Settings → Language**, or override them after selecting a file or link. Transcript translation is a separate setting.
-- **Output folder** – optionally name the record folder using 1–64 ASCII letters, digits, underscores, or hyphens, beginning and ending with a letter or digit. Leave it blank to use a sanitized title; a timestamp and, when needed, a collision suffix are added.
+- **Output folder** – optionally name the record folder using 1–64 ASCII letters, digits, underscores, or hyphens, beginning and ending with a letter or digit. Leave it blank to use the sanitized document heading, falling back to a transcript-derived title. Records use `records/audio-video/YYYY/MM/<name>-YYYYMMDD-HHMMSS-NN/index.html` with UTC recording time (creation time if unavailable) and a sequence starting at `00`.
 - **Interface language** – switch the whole UI between English and Simplified Chinese under **Settings → Language**.
 - **File upload** – MP4, MOV, AVI, MKV, WebM and MP3 are supported.
 - **Video link transcription** – paste a video or web page link on the upload screen. Success depends on platform restrictions; some sites block downloads.

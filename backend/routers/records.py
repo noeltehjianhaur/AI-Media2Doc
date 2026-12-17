@@ -17,6 +17,14 @@ logger = get_logger(__name__)
 def _generate_title(request: OutputRecordRequest) -> str:
     if request.title and any(char.isalnum() for char in request.title):
         return request.title.strip()
+    heading = re.match(r"^#[ \t]+([^\r\n]+)", request.generated_content.lstrip())
+    if heading:
+        title = heading.group(1).strip(" \t#*_`")
+        if any(char.isalnum() for char in title) and title.casefold() not in (
+            "document title", "untitled", "untitled record", "summary", "transcript",
+            "generated content", "study notes", "mindmap", "mind map", "摘要", "学习笔记", "思维导图",
+        ):
+            return title[:160]
     prompt = (
         "Return only a concise 6-12 word title for this transcript. "
         "Do not use quotes or punctuation.\n\n"
