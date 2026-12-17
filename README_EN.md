@@ -128,7 +128,7 @@ browser's task history. The saved record does not need to be transcribed again.
 ### Features
 
 - **Multilingual transcription** – the spoken language is auto-detected and the transcript is produced in that same language.
-- **Bilingual document** – choose two output languages; one HTML document contains all five sections in both languages.
+- **Bilingual document** – one HTML document contains all five sections in both languages. Set **Language 1** and **Language 2** defaults under **Settings → Language**, or override them after selecting a file or link. Transcript translation is a separate setting.
 - **Output folder** – optionally name the record folder using 1–64 ASCII letters, digits, underscores, or hyphens, beginning and ending with a letter or digit. Leave it blank to use a sanitized title; a timestamp and, when needed, a collision suffix are added.
 - **Interface language** – switch the whole UI between English and Simplified Chinese under **Settings → Language**.
 - **File upload** – MP4, MOV, AVI, MKV, WebM and MP3 are supported.
@@ -195,7 +195,9 @@ Do not edit the repository concurrently while syncing: Git's normal locking is
 not a transaction over external changes, hooks, and remote operations. Failures
 (including offline, authentication, and blocked updates) appear
 in the Copilot hook diagnostics or manual task terminal with a nonzero exit.
-Fetch may have succeeded even when a later step fails.
+Fetch may have succeeded even when a later step fails. Git sync does not
+rebuild Docker images; from the repository root, run `docker compose up -d --build`
+to apply the synced code to the local containers.
 
 ### 📄 License
 

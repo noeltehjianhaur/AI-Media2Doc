@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { isSafeFolderName } from '../utils/generationConfig'
+import { getGenerationLanguageDefaults, isSafeFolderName, setGenerationLanguageDefaults } from '../utils/generationConfig'
 
 vi.mock('./http', () => ({ default: { request: vi.fn() } }))
 
@@ -9,6 +9,21 @@ import { createOutputRecord } from './outputRecordService'
 
 describe('unified generation', () => {
   beforeEach(() => vi.resetAllMocks())
+
+  it('restores a saved document language pair independently of transcript translation', () => {
+    const values = new Map([['targetLanguage', 'German']])
+    const storage = {
+      getItem: key => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value)
+    }
+
+    expect(getGenerationLanguageDefaults(storage)).toEqual(['English', 'Simplified Chinese'])
+    setGenerationLanguageDefaults(['French', 'Japanese'], storage)
+    expect(getGenerationLanguageDefaults(storage)).toEqual(['French', 'Japanese'])
+    expect(storage.getItem('targetLanguage')).toBe('German')
+    setGenerationLanguageDefaults(['French', 'French'], storage)
+    expect(getGenerationLanguageDefaults(storage)).toEqual(['English', 'Simplified Chinese'])
+  })
 
   it('requests all sections in both languages without the legacy single-language override', async () => {
     httpService.request.mockResolvedValue({

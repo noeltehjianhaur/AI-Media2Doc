@@ -1,17 +1,10 @@
 import httpService from './http'
 import { APIResponse } from './types'
+import { GENERATION_LANGUAGES } from '../utils/generationConfig'
 
 export const TARGET_LANGUAGES = [
     { value: '', labelKey: 'settings.language.original' },
-    { value: 'English', labelKey: 'settings.language.english' },
-    { value: 'Simplified Chinese', labelKey: 'settings.language.chinese' },
-    { value: 'Traditional Chinese', labelKey: 'settings.language.traditionalChinese' },
-    { value: 'Malay', labelKey: 'settings.language.malay' },
-    { value: 'Japanese', labelKey: 'settings.language.japanese' },
-    { value: 'Korean', labelKey: 'settings.language.korean' },
-    { value: 'Spanish', labelKey: 'settings.language.spanish' },
-    { value: 'French', labelKey: 'settings.language.french' },
-    { value: 'German', labelKey: 'settings.language.german' }
+    ...GENERATION_LANGUAGES
 ]
 
 /**

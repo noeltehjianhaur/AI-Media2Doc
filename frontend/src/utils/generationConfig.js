@@ -1,6 +1,38 @@
 export const DEFAULT_LANGUAGE_1 = 'English'
 export const DEFAULT_LANGUAGE_2 = 'Simplified Chinese'
 
+export const GENERATION_LANGUAGES = [
+  { value: 'English', labelKey: 'settings.language.english' },
+  { value: 'Simplified Chinese', labelKey: 'settings.language.chinese' },
+  { value: 'Traditional Chinese', labelKey: 'settings.language.traditionalChinese' },
+  { value: 'Malay', labelKey: 'settings.language.malay' },
+  { value: 'Japanese', labelKey: 'settings.language.japanese' },
+  { value: 'Korean', labelKey: 'settings.language.korean' },
+  { value: 'Spanish', labelKey: 'settings.language.spanish' },
+  { value: 'French', labelKey: 'settings.language.french' },
+  { value: 'German', labelKey: 'settings.language.german' }
+]
+
+const languageDefaultsKey = 'generationLanguageDefaults'
+
+export function getGenerationLanguageDefaults(storage) {
+  const defaults = [DEFAULT_LANGUAGE_1, DEFAULT_LANGUAGE_2]
+  try {
+    const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(languageDefaultsKey))
+    if (Array.isArray(saved) && saved.length === 2 && saved[0] !== saved[1] &&
+        saved.every(value => GENERATION_LANGUAGES.some(language => language.value === value))) {
+      return saved
+    }
+  } catch (error) {
+    console.warn('Could not read default document languages', error)
+  }
+  return defaults
+}
+
+export function setGenerationLanguageDefaults(languages, storage = globalThis.localStorage) {
+  storage.setItem(languageDefaultsKey, JSON.stringify(languages))
+}
+
 export function isSafeFolderName(value) {
   const name = value.trim()
   return !name || /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])?$/.test(name)

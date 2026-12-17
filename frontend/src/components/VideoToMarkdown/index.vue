@@ -14,7 +14,7 @@ import { getAudioUploadUrl, uploadFile } from '../../apis'
 import { saveTask, getTaskByID, getReusableTranscription } from '../../utils/db'
 import { eventBus } from '../../utils/eventBus'
 import { createOutputRecord } from '../../apis/outputRecordService'
-import { DEFAULT_LANGUAGE_1, DEFAULT_LANGUAGE_2, isSafeFolderName } from '../../utils/generationConfig'
+import { getGenerationLanguageDefaults, isSafeFolderName } from '../../utils/generationConfig'
 
 const stepDefs = [
   { titleKey: 'steps.initFfmpeg', icon: 'Promotion', status: 'wait' },
@@ -37,8 +37,9 @@ const file = ref(null)
 const fileName = ref('')
 const linkUrl = ref('')
 const style = 'unified'
-const language1 = ref(DEFAULT_LANGUAGE_1)
-const language2 = ref(DEFAULT_LANGUAGE_2)
+const [defaultLanguage1, defaultLanguage2] = getGenerationLanguageDefaults()
+const language1 = ref(defaultLanguage1)
+const language2 = ref(defaultLanguage2)
 const folderName = ref('')
 const remarks = ref('')
 const llmTimeout = ref(120)
@@ -76,6 +77,9 @@ const resetAll = () => {
   file.value = null
   fileName.value = ''
   linkUrl.value = ''
+  const [first, second] = getGenerationLanguageDefaults()
+  language1.value = first
+  language2.value = second
   folderName.value = ''
   showStartButton.value = false
   audioData.value = null

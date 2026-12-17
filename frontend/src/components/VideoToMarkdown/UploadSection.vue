@@ -4,8 +4,7 @@ import { UploadFilled, VideoCamera, Promotion, RefreshRight, Loading, Setting, L
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import RemarksInput from '../common/RemarksInput.vue'
-import { TARGET_LANGUAGES } from '../../apis/translationService'
-import { isSafeFolderName } from '../../utils/generationConfig'
+import { GENERATION_LANGUAGES, isSafeFolderName } from '../../utils/generationConfig'
 
 const { t } = useI18n()
 
@@ -137,16 +136,6 @@ const handleFileChange = (file) => {
   emit('file-selected', file.raw)
 }
 
-// 支持风格类型及图标
-const styleList = [
-  { label: 'note', name: 'styles.note', icon: new URL('../../assets/笔记.svg', import.meta.url).href },
-  { label: 'xiaohongshu', name: 'styles.xiaohongshu', icon: new URL('../../assets/小红书.svg', import.meta.url).href },
-  { label: 'wechat', name: 'styles.wechat', icon: new URL('../../assets/微信公众号.svg', import.meta.url).href },
-  { label: 'summary', name: 'styles.summary', icon: new URL('../../assets/汇总.svg', import.meta.url).href },
-  { label: 'mind', name: 'styles.mind', icon: new URL('../../assets/思维导图.svg', import.meta.url).href },
-  { label: 'cc', name: 'styles.cc', icon: new URL('../../assets/字幕.svg', import.meta.url).href },
-]
-
 const handleStart = () => {
   emit('start-process')
 }
@@ -182,21 +171,12 @@ const handleMaxTokensChange = (val) => {
         <div class="welcome-title">{{ t('upload.greeting', { name: '' }) }}<span class="ai-highlight">{{ t('upload.aiName') }}</span></div>
         <div class="welcome-desc">{{ t('upload.description') }}</div>
       </div>
-      <!-- 仅在未选择来源时显示风格支持列表和apacceptHint -->
-      <div v-if="!hasSource">
-        <div class="style-support-list">
-          <div class="style-support-item" v-for="item in styleList" :key="item.label">
-            <img :src="item.icon" :alt="t(item.name)" class="style-support-icon" />
-            <span class="style-support-name">{{ t(item.name) }}</span>
-          </div>
-        </div>
-        <h3 class="section-title">
-          <el-icon>
-            <VideoCamera />
-          </el-icon>
-          {{ acceptHint || t('upload.acceptHint') }}
-        </h3>
-      </div>
+      <h3 v-if="!hasSource" class="section-title">
+        <el-icon>
+          <VideoCamera />
+        </el-icon>
+        {{ acceptHint || t('upload.acceptHint') }}
+      </h3>
       <!-- 上传区域：仅在未选择来源时显示 -->
       <el-upload v-if="!hasSource" class="uploader" drag action="" :auto-upload="false" :on-change="handleFileChange"
         :disabled="ffmpegLoading || isProcessing" :accept="allowedTypes.join(',') + ',.mp3'">
@@ -296,15 +276,15 @@ const handleMaxTokensChange = (val) => {
             <label>
               {{ t('upload.language1') }}
               <el-select :model-value="language1" :disabled="isProcessing" @change="value => emit('update:language1', value)">
-                <el-option v-for="item in TARGET_LANGUAGES.filter(item => item.value)" :key="item.value"
-                  :value="item.value" :label="t(item.labelKey)" />
+                <el-option v-for="item in GENERATION_LANGUAGES" :key="item.value"
+                  :value="item.value" :label="t(item.labelKey)" :disabled="item.value === language2" />
               </el-select>
             </label>
             <label>
               {{ t('upload.language2') }}
               <el-select :model-value="language2" :disabled="isProcessing" @change="value => emit('update:language2', value)">
-                <el-option v-for="item in TARGET_LANGUAGES.filter(item => item.value)" :key="item.value"
-                  :value="item.value" :label="t(item.labelKey)" />
+                <el-option v-for="item in GENERATION_LANGUAGES" :key="item.value"
+                  :value="item.value" :label="t(item.labelKey)" :disabled="item.value === language1" />
               </el-select>
             </label>
             <label>
@@ -457,50 +437,6 @@ const handleMaxTokensChange = (val) => {
   margin-bottom: 0.2rem;
   font-weight: 400;
   line-height: 1.6;
-}
-
-.style-support-list {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  margin-bottom: 1.6rem;
-  margin-top: -0.5rem;
-  flex-wrap: wrap;
-}
-
-.style-support-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: #f5f6fa;
-  border-radius: 12px;
-  padding: 0.7rem 1.1rem 0.5rem 1.1rem;
-  box-shadow: 0 1px 4px 0 rgba(60, 80, 120, 0.04);
-  border: 1px solid #f0f1f3;
-  min-width: 80px;
-  min-height: 80px;
-  transition: box-shadow 0.18s, border-color 0.18s;
-}
-
-.style-support-item:hover {
-  box-shadow: 0 4px 16px 0 rgba(60, 80, 120, 0.10);
-  border-color: #e0e3e8;
-}
-
-.style-support-icon {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 0.5rem;
-  user-drag: none;
-  user-select: none;
-}
-
-.style-support-name {
-  font-size: 0.98rem;
-  color: #23272f;
-  font-weight: 600;
-  letter-spacing: 0.1px;
 }
 
 .section-title {
@@ -891,21 +827,6 @@ const handleMaxTokensChange = (val) => {
     font-size: 1.13rem;
   }
 
-  .style-support-list {
-    gap: 10px;
-    margin-bottom: 1.1rem;
-  }
-
-  .style-support-item {
-    min-width: 64px;
-    min-height: 64px;
-    padding: 0.5rem 0.7rem 0.4rem 0.7rem;
-  }
-
-  .style-support-icon {
-    width: 24px;
-    height: 24px;
-  }
 }
 
 .remarks-wrapper {
