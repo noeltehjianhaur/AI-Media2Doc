@@ -82,13 +82,17 @@ class WorkspaceGitSyncTests(unittest.TestCase):
                    "refs/workspace-sync/").splitlines()
 
     def test_copilot_start_syncs_main_and_returns_hook_json(self):
-        self.commit(self.seed, "incoming.txt", "incoming")
+        filename = "\u5c0f\u7ea2\u4e66.txt"
+        self.commit(self.seed, filename, "incoming")
         git(self.seed, "push")
         result = self.run_sync(source="new")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Fast-forwarded", json.loads(result.stdout)["additionalContext"])
-        self.assertEqual((self.local / "incoming.txt").read_text(), "incoming")
+        self.assertEqual((self.local / filename).read_text(), "incoming")
         self.assertEqual(len(self.refs()), 2)
+        result = self.run_sync(source="resume")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Already synchronized", json.loads(result.stdout)["additionalContext"])
 
     def test_copilot_resume_skips_non_main_branches(self):
         git(self.local, "checkout", "-b", "feature")

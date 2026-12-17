@@ -23,7 +23,8 @@ def git(*args, check=True):
     result = subprocess.run(
         ["git", "-C", str(ROOT), *args],
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         env=ENV,
     )
     if check and result.returncode:
