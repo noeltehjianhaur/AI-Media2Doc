@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Conservatively synchronize the current branch with its configured upstream."""
 
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -45,7 +48,7 @@ def ancestor(first, second):
     return result.returncode == 0
 
 
-def sync():
+def sync(*, startup=False):
     top = Path(git("rev-parse", "--show-toplevel").stdout.strip()).resolve()
     if top != ROOT:
         raise SyncError("script must be run from its own repository root")
@@ -53,6 +56,9 @@ def sync():
     if branch.returncode:
         raise SyncError("HEAD is detached; select a branch with an upstream")
     branch = branch.stdout.strip()
+    if startup and branch != "main":
+        print("Workspace Git sync skipped: automatic sync only runs on main.")
+        return
     clean()
     if any(entry.startswith("160000 ") for entry in
            git("ls-files", "--stage", "-z").stdout.split("\0")):
@@ -69,6 +75,8 @@ def sync():
     upstream = config(f"branch.{branch}.merge")
     if remote == "." or not upstream.startswith("refs/heads/"):
         raise SyncError("upstream must be a branch on a named remote")
+    if startup and (remote, upstream) != ("origin", "refs/heads/main"):
+        raise SyncError("automatic sync requires main to track origin/main")
     head = git("rev-parse", "--verify", "HEAD^{commit}").stdout.strip()
     prefix = f"refs/workspace-sync/{uuid.uuid4().hex}"
     before_ref, remote_ref = f"{prefix}/before", f"{prefix}/remote"
@@ -99,14 +107,25 @@ def sync():
         raise SyncError("local and upstream histories diverged (or history is incomplete); resolve manually")
 
 
-def main():
+def main(*, copilot_hook=False):
+    output = StringIO()
     try:
-        sync()
-    except (SyncError, OSError) as exc:
+        if not copilot_hook:
+            sync()
+            return 0
+        event = json.load(sys.stdin)
+        if not isinstance(event, dict) or event.get("source") not in ("startup", "new", "resume"):
+            raise SyncError("invalid Copilot sessionStart payload")
+        with redirect_stdout(output):
+            sync(startup=True)
+    except (SyncError, OSError, ValueError) as exc:
+        if output.getvalue():
+            print(output.getvalue(), file=sys.stderr, end="", flush=True)
         print(f"Workspace Git sync failed: {exc}", file=sys.stderr, flush=True)
         return 1
+    print(json.dumps({"additionalContext": output.getvalue().strip()}))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(copilot_hook=sys.argv[1:] == ["--copilot-hook"]))

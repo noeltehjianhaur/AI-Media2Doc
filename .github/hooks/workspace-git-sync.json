@@ -1,0 +1,13 @@
+{
+    "version": 1,
+    "hooks": {
+        "sessionStart": [
+            {
+                "type": "command",
+                "powershell": "python .\\scripts\\workspace_git_sync.py --copilot-hook",
+                "bash": ":",
+                "timeoutSec": 60
+            }
+        ]
+    }
+}

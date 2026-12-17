@@ -5,15 +5,15 @@
             "label": "Workspace Git sync (safe fast-forward only)",
             "type": "process",
             "command": "python3",
+            "windows": {
+                "command": "python"
+            },
             "args": ["${workspaceFolder}/scripts/workspace_git_sync.py"],
             "problemMatcher": [],
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
                 "clear": false
-            },
-            "runOptions": {
-                "runOn": "folderOpen"
             }
         }
     ]

@@ -163,17 +163,19 @@ Generated mind maps can be exported to third-party platforms for editing and opt
 - [Backend Local Deployment](./backend/README.md)
 - [Frontend Local Deployment](./frontend/README.md)
 
-### VS Code workspace-open Git synchronization
+### VS Code Copilot startup Git synchronization
 
-The workspace includes an automatic folder-open task, not an agent-start hook.
-It runs only when VS Code permits automatic tasks: review the task and trust the
-workspace and its Git configuration, then explicitly allow automatic tasks when
-prompted. Use **Tasks: Manage Automatic Tasks in Folder** to deny or later revoke
-permission. Without permission, no automatic sync runs. It requires `git` and
-`python3` on VS Code's PATH; the task runs wherever the workspace is hosted
-(including a remote VS Code host).
+After pulling this upgrade once, open the repository in a trusted Windows
+workspace and select the **Copilot** session target. The
+[Copilot `sessionStart` hook](https://code.visualstudio.com/docs/agent-customization/hooks)
+runs on new and resumed sessions, only on `main` tracking `origin/main`.
+It requires `git` and `python` on the agent host's PATH and workspace hooks
+allowed by your settings and organization. The Linux cloud job does not run
+desktop sync. Use **Tasks: Run Task → Workspace Git sync (safe fast-forward
+only)** as a manual fallback; it checks the current branch's configured upstream
+and uses `python3` outside Windows.
 
-On opening, it checks that the current branch has one configured remote branch
+The script checks that the current branch has one configured remote branch
 upstream and that the index and working tree are clean, including untracked
 files. It refuses detached HEADs, index entries marked skip-worktree or
 assume-unchanged, submodules, and divergent or incomplete history. It fetches
@@ -192,15 +194,8 @@ or changed. Git refuses a fast-forward that would overwrite ignored files.
 Do not edit the repository concurrently while syncing: Git's normal locking is
 not a transaction over external changes, hooks, and remote operations. Failures
 (including offline, authentication, and blocked updates) appear
-in the task terminal with a nonzero exit; inspect the terminal and resolve them
-manually. Fetch may have succeeded even when a later step fails.
-
-On Windows, if Python is installed as `python` rather than `python3`, change
-the task's `command` to `python` (or to the path of your Python interpreter).
-This VS Code task is not a cloud-agent lifecycle hook. A cloud coding agent runs
-only for its assigned session and does not keep the application or this sync
-task running; application availability depends on the deployed frontend, backend,
-and their hosting environment.
+in the Copilot hook diagnostics or manual task terminal with a nonzero exit.
+Fetch may have succeeded even when a later step fails.
 
 ### 📄 License
 

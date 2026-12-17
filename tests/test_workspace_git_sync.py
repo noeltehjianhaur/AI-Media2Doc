@@ -1,10 +1,12 @@
+import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 import unittest
-import uuid
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,9 +29,8 @@ def git(repo, *args, check=True):
 
 class WorkspaceGitSyncTests(unittest.TestCase):
     def setUp(self):
-        self.sandbox = ROOT / f"workspace-sync-test-{uuid.uuid4().hex}"
-        self.sandbox.mkdir()
-        self.addCleanup(shutil.rmtree, self.sandbox)
+        self.sandbox = Path(tempfile.mkdtemp(prefix="workspace-sync-test-"))
+        self.addCleanup(shutil.rmtree, self.sandbox, onerror=self.remove_readonly)
         self.remote = self.sandbox / "remote.git"
         self.seed = self.sandbox / "seed"
         self.local = self.sandbox / "local"
@@ -40,6 +41,9 @@ class WorkspaceGitSyncTests(unittest.TestCase):
         self.configure(self.seed)
         git(self.seed, "checkout", "-b", "main")
         git(self.seed, "remote", "add", "origin", str(self.remote))
+        (self.seed / "scripts").mkdir()
+        shutil.copyfile(SCRIPT, self.seed / "scripts" / SCRIPT.name)
+        git(self.seed, "add", "scripts")
         self.commit(self.seed, "base.txt", "base")
         git(self.seed, "push", "-u", "origin", "main")
         git(self.remote, "symbolic-ref", "HEAD", "refs/heads/main")
@@ -50,6 +54,13 @@ class WorkspaceGitSyncTests(unittest.TestCase):
         git(self.local, "checkout", "-b", "main", "--track", "origin/main")
         self.configure(self.local)
 
+    @staticmethod
+    def remove_readonly(remove, path, exc_info):
+        if not isinstance(exc_info[1], PermissionError):
+            raise exc_info[1]
+        os.chmod(path, stat.S_IWRITE)
+        remove(path)
+
     def configure(self, repo):
         git(repo, "config", "user.name", "Sync Test")
         git(repo, "config", "user.email", "sync-test@example.invalid")
@@ -59,19 +70,40 @@ class WorkspaceGitSyncTests(unittest.TestCase):
         git(repo, "add", path)
         git(repo, "commit", "-m", content)
 
-    def run_sync(self):
-        code = (
-            "import importlib.util,pathlib,sys;"
-            "s=importlib.util.spec_from_file_location('sync',sys.argv[1]);"
-            "m=importlib.util.module_from_spec(s);s.loader.exec_module(m);"
-            "m.ROOT=pathlib.Path(sys.argv[2]);sys.exit(m.main())"
-        )
-        return subprocess.run([sys.executable, "-c", code, str(SCRIPT), str(self.local)],
-                              env=ENV, capture_output=True, text=True)
+    def run_sync(self, source=None):
+        args = [sys.executable, str(self.local / "scripts" / SCRIPT.name)]
+        if source is not None:
+            args.append("--copilot-hook")
+        return subprocess.run(args, input=json.dumps({"source": source}) if source else None,
+                              cwd=self.local, env=ENV, capture_output=True, text=True)
 
     def refs(self):
         return git(self.local, "for-each-ref", "--format=%(refname) %(objectname)",
                    "refs/workspace-sync/").splitlines()
+
+    def test_copilot_start_syncs_main_and_returns_hook_json(self):
+        self.commit(self.seed, "incoming.txt", "incoming")
+        git(self.seed, "push")
+        result = self.run_sync(source="new")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Fast-forwarded", json.loads(result.stdout)["additionalContext"])
+        self.assertEqual((self.local / "incoming.txt").read_text(), "incoming")
+        self.assertEqual(len(self.refs()), 2)
+
+    def test_copilot_resume_skips_non_main_branches(self):
+        git(self.local, "checkout", "-b", "feature")
+        result = self.run_sync(source="resume")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("skipped", json.loads(result.stdout)["additionalContext"])
+        self.assertEqual(self.refs(), [])
+
+    def test_copilot_start_reports_dirty_state_without_updating(self):
+        (self.local / "base.txt").write_text("local edits")
+        result = self.run_sync(source="startup")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("working tree or index has changes", result.stderr)
+        self.assertEqual((self.local / "base.txt").read_text(), "local edits")
+        self.assertEqual(self.refs(), [])
 
     def test_equal_and_behind_create_backups_and_fast_forward(self):
         old = git(self.local, "rev-parse", "HEAD")
@@ -117,9 +149,11 @@ class WorkspaceGitSyncTests(unittest.TestCase):
                 self.assertIn("untracked", result.stderr)
                 self.assertEqual(path.read_text(), kind)
                 self.assertEqual(self.refs(), [])
-                git(self.local, "reset", "--hard", "HEAD")
                 if kind == "untracked":
                     path.unlink()
+                else:
+                    path.write_text("base")
+                    git(self.local, "add", "base.txt")
 
     def test_divergence_does_not_change_branches(self):
         self.commit(self.local, "local.txt", "local")
@@ -163,9 +197,8 @@ class WorkspaceGitSyncTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("skip-worktree or assume-unchanged", result.stderr)
                 self.assertEqual((self.local / "base.txt").read_text(), "protected")
-                git(self.local, "update-index", "--no-assume-unchanged",
-                    "--no-skip-worktree", "base.txt")
-                git(self.local, "reset", "--hard", "HEAD")
+                git(self.local, "update-index", f"--no-{flag[2:]}", "base.txt")
+                (self.local / "base.txt").write_text("base")
 
     def test_detached_head_is_rejected(self):
         git(self.local, "checkout", "--detach")
