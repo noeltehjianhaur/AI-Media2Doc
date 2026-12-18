@@ -13,6 +13,12 @@
                         </el-icon>
                         <span>{{ t('settings.language.title') }}</span>
                     </li>
+                    <li :class="{ active: activeMenu === 'appearance' }" @click="activeMenu = 'appearance'">
+                        <el-icon>
+                            <Moon />
+                        </el-icon>
+                        <span>{{ t('settings.appearance.title') }}</span>
+                    </li>
                     <li :class="{ active: activeMenu === 'password' }" @click="activeMenu = 'password'">
                         <el-icon>
                             <Lock />
@@ -55,6 +61,7 @@
                 </div>
                 <div class="content-body">
                     <SettingsLanguage v-if="activeMenu === 'language'" />
+                    <SettingsAppearance v-if="activeMenu === 'appearance'" />
                     <SettingsPassword v-if="activeMenu === 'password'" />
                     <SettingsScreenshot v-if="activeMenu === 'screenshot'" />
                     <SettingsOther v-if="activeMenu === 'other'" />
@@ -69,9 +76,10 @@
 
 <script setup>
 import { ref, watch, defineProps, defineEmits } from 'vue'
-import { Lock, Picture, Setting, InfoFilled, Link, ChatLineSquare, DataAnalysis } from '@element-plus/icons-vue'
+import { Lock, Picture, Setting, InfoFilled, Link, ChatLineSquare, DataAnalysis, Moon } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import SettingsLanguage from './SettingsLanguage.vue'
+import SettingsAppearance from './SettingsAppearance.vue'
 import SettingsPassword from './SettingsPassword.vue'
 import SettingsScreenshot from './SettingsScreenshot.vue'
 import SettingsOther from './SettingsOther.vue'
@@ -101,6 +109,7 @@ const activeMenu = ref('language')
 
 const menuTitleKeys = {
     language: 'settings.language.title',
+    appearance: 'settings.appearance.title',
     password: 'settings.password',
     screenshot: 'settings.screenshot',
     other: 'settings.other',

@@ -13,11 +13,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import { ElMessage, ElButton } from 'element-plus'
 import { Close, ZoomIn, ZoomOut, Aim } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import MindMap from 'simple-mind-map'
+import { getMindMapThemeOptions } from '../../utils/mindMapTheme'
+import { isDark } from '../../utils/theme'
 
 const { t } = useI18n()
 
@@ -78,7 +80,9 @@ const initMindMap = async () => {
             textAutoWrap: true,
             nodeTextEdit: false,
             mousewheelAction: 'zoom',
-            enableMouseWheel: true
+            enableMouseWheel: true,
+            // Same colour as --m2d-surface, which the fullscreen overlay uses in dark mode.
+            ...getMindMapThemeOptions(isDark.value, '#1d1e1f')
         })
 
         mindMapInstance.value.render()
@@ -133,6 +137,8 @@ onBeforeUnmount(() => {
     window.removeEventListener('resize', handleResize)
     cancelAnimationFrame(resizeRaf)
 })
+
+watch(isDark, () => initMindMap())
 </script>
 
 <style scoped>

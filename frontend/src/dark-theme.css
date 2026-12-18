@@ -1,0 +1,1148 @@
+/*
+ * Dark theme.
+ *
+ * Active while <html> has the `dark` class, which src/utils/theme.js toggles.
+ * Every rule below starts with `html.dark`, which out-ranks the component
+ * styles and Element Plus, so light mode is not affected by anything here.
+ * Imported last in main.js, after element-plus/theme-chalk/dark/css-vars.css.
+ *
+ * Component colours are hard-coded in each .vue file, so the sections below
+ * mirror them one by one. When a component gains a new hard-coded light colour,
+ * add the matching dark rule here.
+ */
+
+html.dark {
+  color-scheme: dark;
+  color: var(--m2d-text);
+  background-color: var(--m2d-surface);
+
+  --m2d-surface: #1d1e1f;
+  --m2d-surface-2: #232425;
+  --m2d-surface-3: #2a2b2d;
+  --m2d-surface-4: #343537;
+  --m2d-surface-5: #3f4042;
+
+  --m2d-border-subtle: #2c2d2f;
+  --m2d-border: #3a3b3d;
+  --m2d-border-strong: #4c4d4f;
+
+  --m2d-text: #e6e8eb;
+  --m2d-text-2: #cdd1d8;
+  --m2d-text-3: #aab0b9;
+  --m2d-text-4: #8b929c;
+  --m2d-text-5: #6f757e;
+  --m2d-text-6: #565b63;
+}
+
+/* :where() keeps these at plain element specificity so component and Element Plus classes still win. */
+:where(html.dark) a {
+  color: #8c92ff;
+}
+
+:where(html.dark) a:hover {
+  color: #a9adff;
+}
+
+:where(html.dark) button {
+  background-color: var(--m2d-surface-3);
+}
+
+/* ---- App.vue ---- */
+html.dark body {
+  background-color: var(--m2d-surface);
+}
+
+html.dark #app {
+  background-color: var(--m2d-surface);
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: var(--m2d-surface-5);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--m2d-text-5);
+}
+
+/* ---- components/VideoToMarkdown/GeneratedContentPanel.vue (global) ---- */
+html.dark .markdown-content table {
+  background: var(--m2d-surface) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid var(--m2d-border) !important;
+}
+
+html.dark .markdown-content table th {
+  background: var(--m2d-surface-2) !important;
+  color: var(--m2d-text) !important;
+  border: 1px solid var(--m2d-border) !important;
+}
+
+html.dark .markdown-content table td {
+  border: 1px solid var(--m2d-border) !important;
+  color: var(--m2d-text-2) !important;
+}
+
+html.dark .markdown-content table tr:hover {
+  background-color: var(--m2d-surface-2) !important;
+}
+
+html.dark .markdown-content table tr:last-child td {
+  border-bottom: 1px solid var(--m2d-border) !important;
+}
+
+html.dark .outline-popover {
+  border: 1px solid var(--m2d-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+html.dark .outline-content {
+  background: var(--m2d-surface);
+}
+
+html.dark .outline-loading {
+  color: var(--m2d-text-2);
+}
+
+html.dark .outline-empty {
+  color: var(--m2d-text-4);
+}
+
+html.dark .outline-item {
+  border-top: 1px solid var(--m2d-border-subtle);
+  color: var(--m2d-text);
+}
+
+html.dark .outline-item:hover {
+  background: var(--m2d-surface-2);
+}
+
+html.dark .outline-item .level-1 {
+  color: var(--m2d-text);
+}
+
+html.dark .outline-item .level-2 {
+  color: var(--m2d-text);
+}
+
+html.dark .outline-item .level-3 {
+  color: var(--m2d-text-2);
+}
+
+html.dark .outline-item .level-4 {
+  color: var(--m2d-text-2);
+}
+
+html.dark .outline-item .level-5 {
+  color: var(--m2d-text-3);
+}
+
+html.dark .outline-item .level-6 {
+  color: var(--m2d-text-3);
+}
+
+/* ---- components/common/RemarksInput.vue (global) ---- */
+html.dark .settings-popover {
+  border: 1px solid var(--m2d-border) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.36) !important;
+  background: var(--m2d-surface) !important;
+}
+
+html.dark .settings-title-header {
+  color: var(--m2d-text);
+  border-bottom: 1px solid var(--m2d-border-subtle);
+}
+
+html.dark .settings-popover .setting-label {
+  color: var(--m2d-text-2);
+}
+
+html.dark .tooltip-icon {
+  color: var(--m2d-text-5);
+}
+
+html.dark .tooltip-icon:hover {
+  color: var(--m2d-text-3);
+}
+
+/* ---- components/AppSidebar.vue ---- */
+html.dark .app-sidebar {
+  background-color: var(--m2d-surface-2);
+  box-shadow: 0 1px 8px 0px rgba(0, 0, 0, 0.18);
+  border-right: 1.5px solid var(--m2d-border-subtle);
+}
+
+html.dark .app-logo {
+  border-bottom: 1.5px solid var(--m2d-border-subtle);
+  background: linear-gradient(to bottom, var(--m2d-surface) 80%, var(--m2d-surface-2) 100%);
+}
+
+html.dark .logo-container {
+  background: var(--m2d-surface);
+  border: 1.5px solid var(--m2d-border-subtle);
+}
+
+html.dark .menu-icon-new {
+  color: #3d7fff;
+}
+
+html.dark .menu-item {
+  background: var(--m2d-surface);
+  border: 1px solid var(--m2d-border-subtle);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+html.dark .menu-item-content span {
+  color: #3d7fff;
+}
+
+html.dark .menu-icon {
+  color: var(--m2d-text-2);
+}
+
+html.dark .sidebar-menu .el-menu-item.is-active {
+  color: #3d7fff;
+}
+
+html.dark .sidebar-menu .el-menu-item.is-active .menu-icon {
+  color: #3d7fff;
+}
+
+html.dark .sidebar-menu .el-menu-item:hover {
+  background-color: #243147;
+}
+
+html.dark .history-section {
+  background-color: var(--m2d-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--m2d-border-subtle);
+}
+
+html.dark .history-header {
+  border-bottom: 1px solid var(--m2d-border-subtle);
+}
+
+html.dark .history-header:hover {
+  background-color: var(--m2d-surface-4);
+}
+
+html.dark .expand-icon {
+  color: var(--m2d-text-4);
+}
+
+html.dark .history-submenu {
+  background-color: var(--m2d-surface);
+}
+
+html.dark .history-submenu.is-expanded {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+html.dark .history-loading,
+html.dark .history-empty {
+  color: var(--m2d-text-4);
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark .history-item {
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark .history-item:hover {
+  background-color: var(--m2d-surface-3);
+  border-left: 2px solid var(--m2d-text-4);
+}
+
+html.dark .history-icon {
+  color: var(--m2d-text-4);
+}
+
+html.dark .history-icon-el {
+  color: var(--m2d-text-4);
+}
+
+html.dark .history-item:hover .history-icon {
+  color: var(--m2d-text);
+}
+
+html.dark .history-title {
+  color: var(--m2d-text);
+}
+
+html.dark .sidebar-footer {
+  border-top: 1.5px solid var(--m2d-border-subtle);
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark .footer-content p {
+  color: var(--m2d-text-4);
+}
+
+html.dark .app-title h3 {
+  color: var(--m2d-text);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.06);
+}
+
+html.dark .app-subtitle {
+  color: var(--m2d-text-4);
+}
+
+html.dark .history-actions {
+  background: rgba(35, 36, 37, 0.9);
+}
+
+html.dark #historyTaskText {
+  color: var(--m2d-text) !important;
+}
+
+html.dark .settings-menu-item {
+  background: var(--m2d-surface);
+  border: 1.5px solid var(--m2d-border-subtle);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+html.dark .settings-menu-item:hover {
+  background: #1d2633;
+}
+
+html.dark .settings-btn-content span {
+  color: #3d7fff;
+}
+
+html.dark .menu-icon-settings {
+  color: #3d7fff;
+}
+
+/* The gear icon sets its fill as an SVG attribute, which any CSS rule overrides. */
+html.dark .menu-icon-settings svg path {
+  fill: #3d7fff;
+}
+
+/* ---- components/Settings/Settings.vue ---- */
+html.dark .settings-dialog-body {
+  background: var(--m2d-surface-2);
+}
+
+html.dark .settings-sidebar {
+  background: linear-gradient(180deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  border-right: 1px solid var(--m2d-border);
+}
+
+html.dark .sidebar-header {
+  border-bottom: 1px solid var(--m2d-border);
+}
+
+html.dark .sidebar-header h3 {
+  color: var(--m2d-text-3);
+}
+
+html.dark .sidebar-menu li {
+  color: var(--m2d-text-3);
+}
+
+html.dark .sidebar-menu li:hover {
+  background: var(--m2d-surface-3);
+  color: var(--m2d-text-2);
+}
+
+html.dark .sidebar-menu li.active {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+}
+
+html.dark .settings-content {
+  background: var(--m2d-surface);
+}
+
+html.dark .content-header {
+  border-bottom: 1px solid var(--m2d-border);
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface) 100%);
+}
+
+html.dark .content-header h2 {
+  color: var(--m2d-text);
+}
+
+html.dark .content-subtitle {
+  color: var(--m2d-text-3);
+}
+
+@media (max-width: 768px) {
+  html.dark .settings-sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--m2d-border);
+  }
+}
+
+/* ---- components/Settings/SettingsAbout.vue ---- */
+html.dark .about-settings {
+  color: var(--m2d-text);
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  border: 1px solid var(--m2d-border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
+}
+
+html.dark .about-highlight-tip {
+  background: linear-gradient(135deg, #3a351f 0%, #4d441f 100%);
+  color: #f99f37;
+}
+
+html.dark .about-qrcode-item {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  border: 2px solid #1e3c65;
+}
+
+html.dark .about-qrcode-img {
+  border: 2px solid #841e1e;
+  background: var(--m2d-surface);
+}
+
+/* The "follow me" line sets its colour inline. */
+html.dark .about-settings span[style*='#6b7280'] {
+  color: var(--m2d-text-3) !important;
+}
+
+/* ---- components/Settings/SettingsConnectivity.vue ---- */
+html.dark .connectivity-settings {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .conn-title {
+  color: var(--m2d-text);
+}
+
+html.dark .conn-tip {
+  color: var(--m2d-text-3);
+  background: linear-gradient(135deg, var(--m2d-surface-3) 0%, var(--m2d-surface-4) 100%);
+  border-left: 4px solid var(--m2d-border-strong);
+}
+
+html.dark .conn-status-card {
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface-3) 100%);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .status-line {
+  color: var(--m2d-text);
+}
+
+html.dark .status-label {
+  color: var(--m2d-text-2);
+}
+
+html.dark .status-indicator {
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+}
+
+html.dark .meta-line {
+  color: var(--m2d-text-3);
+}
+
+html.dark .split-dot {
+  color: var(--m2d-text-6);
+}
+
+html.dark .env-card {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  border: 1px solid var(--m2d-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+html.dark .env-card-title {
+  color: var(--m2d-text);
+}
+
+html.dark .env-subtip {
+  color: var(--m2d-text-3);
+}
+
+html.dark .env-subtip.error {
+  color: #e55656;
+}
+
+html.dark .env-item {
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface-3) 100%);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .env-item:hover {
+  background: linear-gradient(135deg, #1d272d 0%, #1d2e3a 100%);
+}
+
+html.dark .env-key {
+  color: var(--m2d-text-2);
+}
+
+html.dark .env-value {
+  color: var(--m2d-text);
+}
+
+html.dark .env-null {
+  color: var(--m2d-text-5);
+}
+
+html.dark .env-error-row {
+  color: #ec8282;
+  background: linear-gradient(135deg, #491f1f 0%, #5e1e1f 100%);
+  border: 1px solid #a72020;
+}
+
+/* ---- components/Settings/SettingsLanguage.vue ---- */
+html.dark .setting-label {
+  color: var(--m2d-text);
+}
+
+html.dark .setting-tip {
+  color: var(--m2d-text-3);
+}
+
+/* ---- components/Settings/SettingsOther.vue ---- */
+html.dark .other-settings {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .other-title {
+  color: var(--m2d-text);
+}
+
+html.dark .other-form-row {
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface-3) 100%);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .other-form-row:hover {
+  background: linear-gradient(135deg, #1d272d 0%, #1d2e3a 100%);
+}
+
+html.dark .other-label {
+  color: var(--m2d-text);
+}
+
+html.dark .max-records-input,
+html.dark .max-upload-size-input,
+html.dark .max-polling-attempts-input,
+html.dark .video-api-max-size-input {
+  background: var(--m2d-surface);
+  border: 2px solid var(--m2d-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .other-tip {
+  color: var(--m2d-text-3);
+  border-left: 3px solid var(--m2d-border-strong);
+}
+
+html.dark .warn-tip-row {
+  color: #f99f37;
+  background: linear-gradient(135deg, #3a351f 0%, #4d441f 100%);
+}
+
+html.dark .save-success-msg {
+  color: #05a070;
+}
+
+/* ---- components/Settings/SettingsPassword.vue ---- */
+html.dark .password-settings {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .password-title {
+  color: var(--m2d-text);
+}
+
+html.dark .password-tip {
+  color: var(--m2d-text-3);
+  background: linear-gradient(135deg, var(--m2d-surface-3) 0%, var(--m2d-surface-4) 100%);
+  border-left: 4px solid var(--m2d-border-strong);
+}
+
+html.dark .password-form-row {
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface-3) 100%);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .password-label {
+  color: var(--m2d-text);
+}
+
+/* ---- components/Settings/SettingsProviderUsage.vue ---- */
+html.dark .provider-toolbar p {
+  color: var(--m2d-text-3);
+}
+
+html.dark .provider-item {
+  border: 1px solid var(--m2d-border);
+  background: var(--m2d-surface);
+}
+
+html.dark .provider-item dt {
+  color: var(--m2d-text-3);
+}
+
+html.dark .provider-item footer,
+html.dark .empty-metrics,
+html.dark .usage-error {
+  color: var(--m2d-text-3);
+}
+
+html.dark .usage-error {
+  color: #e7564b;
+}
+
+/* ---- components/Settings/SettingsScreenshot.vue ---- */
+html.dark .screenshot-settings {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .screenshot-title {
+  color: var(--m2d-text);
+}
+
+html.dark .screenshot-tip {
+  color: var(--m2d-text-3);
+  background: linear-gradient(135deg, var(--m2d-surface-3) 0%, var(--m2d-surface-4) 100%);
+  border-left: 4px solid var(--m2d-border-strong);
+}
+
+html.dark .screenshot-form-row {
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface-3) 100%);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .screenshot-label {
+  color: var(--m2d-text);
+}
+
+html.dark .screenshot-warn-tip-row {
+  color: #f99f37;
+  background: linear-gradient(135deg, #3a351f 0%, #4d441f 100%);
+}
+
+/* ---- components/Settings/SettingsStyle.vue ---- */
+html.dark .style-card {
+  background: linear-gradient(135deg, var(--m2d-surface) 0%, var(--m2d-surface-2) 100%);
+  border: 2px solid var(--m2d-border);
+  color: var(--m2d-text-2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .style-card:hover {
+  background: linear-gradient(135deg, #1d272d 0%, #1d2e3a 100%);
+}
+
+html.dark .style-card.active {
+  background: linear-gradient(135deg, #1d2f46 0%, #1d385a 100%);
+  color: #819eee;
+}
+
+html.dark .style-card-icon {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+html.dark .prompt-tip {
+  color: #f99f37;
+  background: linear-gradient(135deg, #3a351f 0%, #4d441f 100%);
+}
+
+html.dark .prompt-label {
+  color: var(--m2d-text);
+}
+
+html.dark .refresh-prompt-btn {
+  border: 1px solid #1e3c65;
+  background: linear-gradient(135deg, #1d272d 0%, #1d2e3a 100%);
+  color: #5895f7;
+}
+
+html.dark .refresh-prompt-btn:hover {
+  background: linear-gradient(135deg, #1d2f46 0%, #1d385a 100%);
+  color: #819eee;
+}
+
+html.dark .prompt-textarea {
+  background: linear-gradient(135deg, var(--m2d-surface-2) 0%, var(--m2d-surface-3) 100%);
+  border: 2px solid var(--m2d-border);
+}
+
+html.dark .prompt-textarea:focus-within {
+  background: var(--m2d-surface);
+}
+
+/* ---- components/VideoToMarkdown/ChatPanel.vue ---- */
+html.dark .chat-panel {
+  background: var(--m2d-surface);
+  box-shadow: -5px 0 25px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .chat-header {
+  border-bottom: 1px solid var(--m2d-border-subtle);
+  background: linear-gradient(135deg, var(--m2d-surface), #1f242a);
+}
+
+html.dark .header-title h3 {
+  color: var(--m2d-text);
+}
+
+html.dark .header-title p {
+  color: var(--m2d-text-4);
+}
+
+html.dark .close-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--m2d-text-3);
+}
+
+html.dark .close-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .chat-content {
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark .avatar-container .el-avatar {
+  border: 2px solid var(--m2d-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+html.dark .message-content.assistant {
+  background-color: var(--m2d-surface);
+  color: var(--m2d-text);
+  border: 1px solid var(--m2d-border-subtle);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.09);
+}
+
+html.dark .message-time {
+  color: var(--m2d-text-4);
+}
+
+html.dark .chat-input {
+  border-top: 1px solid var(--m2d-border-subtle);
+  background: var(--m2d-surface);
+}
+
+html.dark .input-container .el-textarea__inner {
+  border: 1px solid var(--m2d-border);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+html.dark .input-tips {
+  color: var(--m2d-text-4);
+}
+
+html.dark .chat-content::-webkit-scrollbar-thumb {
+  background: var(--m2d-surface-5);
+}
+
+html.dark .chat-panel .markdown-content code {
+  background-color: var(--m2d-surface-3);
+  color: #eb6d60;
+}
+
+html.dark .chat-panel .markdown-content pre {
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark .chat-panel .markdown-content pre code {
+  background: none;
+  color: var(--m2d-text);
+}
+
+html.dark .chat-panel .markdown-content blockquote {
+  color: var(--m2d-text-3);
+}
+
+html.dark .chat-panel .markdown-content strong {
+  color: var(--m2d-text);
+}
+
+html.dark .chat-panel .markdown-content em {
+  color: var(--m2d-text-3);
+}
+
+/* ---- components/VideoToMarkdown/GeneratedContentPanel.vue (scoped) ---- */
+html.dark .text-card.full-height {
+  background: var(--m2d-surface);
+}
+
+html.dark .html-record {
+  background: var(--m2d-surface);
+}
+
+html.dark .section-header h2 {
+  color: var(--m2d-text);
+}
+
+html.dark .markdown-content {
+  color: var(--m2d-text);
+}
+
+html.dark .markdown-content h1,
+html.dark .markdown-content h2,
+html.dark .markdown-content h3,
+html.dark .markdown-content h4 {
+  color: var(--m2d-text);
+}
+
+html.dark .markdown-content p {
+  color: var(--m2d-text);
+}
+
+html.dark .mindmap-tip {
+  color: var(--m2d-text-4);
+}
+
+/* ---- components/VideoToMarkdown/LoadingOverlay.vue ---- */
+html.dark .loading-overlay {
+  background: rgba(29, 30, 31, 0.96);
+}
+
+html.dark .main-text {
+  color: var(--m2d-text);
+  text-shadow: 0 2px 16px transparent, 0 1px 2px transparent;
+}
+
+html.dark .progress-bar-outer {
+  background: var(--m2d-surface-3);
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.21);
+}
+
+html.dark .percent-text {
+  color: var(--m2d-text-4);
+}
+
+html.dark .sub-text {
+  color: var(--m2d-text-3);
+}
+
+html.dark .smart-screenshot-hint {
+  color: var(--m2d-text-3);
+}
+
+/* ---- components/VideoToMarkdown/MindMapFullscreen.vue ---- */
+html.dark .mindmap-fullscreen {
+  background: var(--m2d-surface);
+}
+
+html.dark .mind-map-container-full {
+  background: var(--m2d-surface);
+}
+
+html.dark .fullscreen-toolbar {
+  background: rgba(29, 30, 31, 0.95);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+html.dark .toolbar-divider {
+  background: var(--m2d-surface-4);
+}
+
+/* ---- components/VideoToMarkdown/MindMapViewer.vue ---- */
+html.dark .mind-map-container {
+  background: var(--m2d-surface-2);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .mindmap-wrapper.fullscreen {
+  background: var(--m2d-surface);
+}
+
+html.dark .mind-map-container.fullscreen {
+  background: var(--m2d-surface);
+}
+
+/* ---- components/VideoToMarkdown/ProcessSteps.vue ---- */
+html.dark .steps-container {
+  background-color: var(--m2d-surface);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--m2d-border-subtle);
+}
+
+html.dark .section-title {
+  color: var(--m2d-text);
+}
+
+html.dark .step-icon-wrapper {
+  background: var(--m2d-surface-2);
+  border: 1px solid var(--m2d-border);
+  color: var(--m2d-text-4);
+}
+
+html.dark .step-icon-wrapper.success {
+  background: #1d2835;
+}
+
+html.dark .steps-container .el-step__line {
+  background-color: var(--m2d-surface-5);
+}
+
+html.dark .steps-container .el-step.is-success .el-step__title,
+html.dark .steps-container .el-step.is-success .el-step__description {
+  color: var(--m2d-text);
+}
+
+html.dark .steps-container .el-step.is-process .el-step__title,
+html.dark .steps-container .el-step.is-process .el-step__description {
+  color: var(--m2d-text);
+}
+
+html.dark .steps-container .el-step.is-error .el-step__title,
+html.dark .steps-container .el-step.is-error .el-step__description {
+  color: var(--m2d-text);
+}
+
+html.dark .steps-container .el-step__title {
+  color: var(--m2d-text) !important;
+}
+
+html.dark .steps-container .el-step.is-wait .el-step__title,
+html.dark .steps-container .el-step__title.is-wait {
+  color: var(--m2d-text) !important;
+}
+
+/* ---- components/VideoToMarkdown/TaskDetail.vue ---- */
+html.dark .retry-publish {
+  background: var(--m2d-surface);
+}
+
+html.dark .chat-panel-overlay {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+/* ---- components/VideoToMarkdown/TranscriptionPanel.vue ---- */
+html.dark .text-card {
+  background: var(--m2d-surface);
+}
+
+html.dark .text-item {
+  background-color: var(--m2d-surface-2);
+}
+
+html.dark .text-item:hover {
+  background-color: #1d2631;
+}
+
+html.dark .text-time {
+  color: var(--m2d-text-4);
+}
+
+html.dark .text-time-blue {
+  color: #1890ff;
+}
+
+html.dark .text-content {
+  color: var(--m2d-text-2);
+}
+
+/* ---- components/VideoToMarkdown/UploadSection.vue ---- */
+html.dark .folder-error {
+  color: #e7564b;
+}
+
+html.dark .link-input-divider {
+  color: var(--m2d-text-5);
+}
+
+html.dark .link-input-divider::before,
+html.dark .link-input-divider::after {
+  background: var(--m2d-surface-4);
+}
+
+html.dark .link-input-tip {
+  color: var(--m2d-text-5);
+}
+
+html.dark .upload-section {
+  background: var(--m2d-surface);
+  color: var(--m2d-text);
+  box-shadow: 0 4px 32px 0 rgba(0, 0, 0, 0.24), 0 1.5px 6px 0 rgba(0, 0, 0, 0.09);
+  border: 1.5px solid var(--m2d-border-subtle);
+}
+
+html.dark .welcome-title {
+  color: var(--m2d-text);
+}
+
+html.dark .ai-highlight {
+  color: var(--m2d-text);
+  background-image: linear-gradient(90deg, var(--m2d-text) 40%, var(--m2d-text-2) 100%);
+}
+
+html.dark .welcome-desc {
+  color: var(--m2d-text-3);
+}
+
+html.dark .upload-section .section-title {
+  color: var(--m2d-text);
+}
+
+html.dark .upload-section .section-title .el-icon {
+  color: var(--m2d-text);
+  background: var(--m2d-surface-3);
+}
+
+html.dark .upload-icon-wrapper {
+  background: linear-gradient(135deg, var(--m2d-surface-3) 60%, var(--m2d-surface) 100%);
+  border: 2.5px solid var(--m2d-text-4);
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.18);
+}
+
+html.dark .upload-icon {
+  color: var(--m2d-text);
+}
+
+html.dark .upload-title {
+  color: var(--m2d-text);
+}
+
+html.dark .upload-desc {
+  color: var(--m2d-text-3);
+}
+
+html.dark .upload-formats {
+  color: var(--m2d-text);
+}
+
+html.dark .size-tip-hint {
+  background: var(--m2d-surface-3);
+  color: var(--m2d-text-3);
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .loading-state {
+  background-color: var(--m2d-surface-2) !important;
+}
+
+html.dark .mode-controls {
+  border: 1px solid var(--m2d-border);
+  background: var(--m2d-surface-2);
+}
+
+html.dark .mode-notice {
+  color: #f8c477;
+}
+
+html.dark .option-row label {
+  color: var(--m2d-text-3);
+}
+
+html.dark .file-info-card {
+  background: var(--m2d-surface-2);
+  box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.12);
+  border: 1.5px solid var(--m2d-border-subtle);
+}
+
+html.dark .file-info-row {
+  color: var(--m2d-text);
+}
+
+html.dark .file-info-label {
+  color: var(--m2d-text-3);
+}
+
+html.dark .file-info-value {
+  color: var(--m2d-text);
+}
+
+html.dark .file-info-md5 {
+  color: var(--m2d-text-4);
+  background: var(--m2d-surface-3);
+}
+
+html.dark .md5-loading-icon {
+  color: var(--m2d-text-4);
+}
+
+/* Light mode uses a near-black button; invert it so it stays the primary action. */
+html.dark .start-process-btn {
+  background: var(--m2d-text) !important;
+  color: var(--m2d-surface) !important;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.18);
+}
+
+html.dark .start-process-btn:hover:not(:disabled) {
+  background: var(--m2d-text-2) !important;
+}
+
+html.dark .start-process-btn:disabled {
+  background: var(--m2d-surface-4) !important;
+  color: var(--m2d-text-5) !important;
+}
+
+html.dark .upload-section-reset-link {
+  color: var(--m2d-text-5);
+  background: var(--m2d-surface);
+}
+
+html.dark .upload-section-reset-link:hover {
+  color: var(--m2d-text);
+  border-color: var(--m2d-border);
+}
+
+html.dark .upload-section .el-upload {
+  background: var(--m2d-surface) !important;
+  border: 2px dashed var(--m2d-text-4) !important;
+  color: var(--m2d-text) !important;
+}
+
+html.dark .upload-section .el-upload:hover {
+  border-color: var(--m2d-text-3) !important;
+}
+
+html.dark .upload-section .el-upload-dragger {
+  color: var(--m2d-text) !important;
+}
+
+html.dark .upload-section .el-upload-list {
+  color: var(--m2d-text) !important;
+}
+
+html.dark .upload-section .el-radio-button__inner {
+  border: 1px solid var(--m2d-border);
+}
+
+html.dark .remarks-input .el-textarea__inner {
+  background: var(--m2d-surface-2) !important;
+  border: 1.5px solid var(--m2d-border-subtle) !important;
+  color: var(--m2d-text) !important;
+  box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.12) !important;
+}
+
+html.dark .remarks-input .el-textarea__inner:focus {
+  border-color: var(--m2d-text-4) !important;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3), 0 2px 10px 0 rgba(0, 0, 0, 0.12) !important;
+}
+
+html.dark .remarks-input .el-textarea__inner::placeholder {
+  color: var(--m2d-text-5) !important;
+}
+
+html.dark .remarks-input .el-textarea__inner:disabled {
+  background: var(--m2d-surface-3) !important;
+  color: var(--m2d-text-5) !important;
+  border-color: var(--m2d-border) !important;
+}
+
+/* ---- components/common/RemarksInput.vue (scoped) ---- */
+html.dark .settings-trigger {
+  color: var(--m2d-text-5);
+  background: rgba(29, 30, 31, 0.9);
+}
+
+html.dark .settings-trigger:hover:not(.disabled) {
+  color: var(--m2d-text-3);
+  background: var(--m2d-surface);
+  border-color: var(--m2d-border);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}

@@ -70,7 +70,8 @@ import DOMPurify from 'dompurify'
 import JSZip from 'jszip'
 import { useI18n } from 'vue-i18n'
 import MindMapViewer from './MindMapViewer.vue'
-import { isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload } from '../../utils/outputRecord'
+import { isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload, withDarkPreviewStyle } from '../../utils/outputRecord'
+import { isDark } from '../../utils/theme'
 
 const { t } = useI18n()
 
@@ -157,9 +158,10 @@ const isJsonString = (str) => {
 // 判断内容是否应该显示为思维导图
 const isContentMindMap = computed(() => isJsonString(props.content))
 const isHtmlOutput = computed(() => isHtmlRecord(props.outputFormat, props.outputContent))
-const htmlPreviewContent = computed(() =>
-    prepareHtmlPreview(props.outputContent, props.outputPath, props.outputFiles)
-)
+const htmlPreviewContent = computed(() => {
+    const preview = prepareHtmlPreview(props.outputContent, props.outputPath, props.outputFiles)
+    return isDark.value ? withDarkPreviewStyle(preview) : preview
+})
 
 // 获取内容类型标题
 const getContentTypeTitle = () => {

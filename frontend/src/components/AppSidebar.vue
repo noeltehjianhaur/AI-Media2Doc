@@ -1,9 +1,10 @@
 <script setup>
 import { ref, onMounted, watch, onBeforeUnmount } from 'vue'
 import { ElMenu, ElMenuItem, ElAvatar, ElTag, ElIcon, ElEmpty, ElMessage, ElMessageBox } from 'element-plus'
-import { VideoCameraFilled, Tickets, Document, Plus, ArrowRight, Delete } from '@element-plus/icons-vue'
+import { VideoCameraFilled, Tickets, Document, Plus, ArrowRight, Delete, Moon, Sunny } from '@element-plus/icons-vue'
 import { getAllTasks, deleteTask } from '../utils/db'
 import { eventBus } from '../utils/eventBus'
+import { isDark, toggleTheme } from '../utils/theme'
 import { useI18n } from 'vue-i18n'
 import Settings from './Settings/Settings.vue'
 
@@ -236,6 +237,18 @@ const handleDeleteTask = async (event, task) => {
 
         <!-- 设置按钮放在底部版权信息上方，脱离 el-menu -->
         <div class="sidebar-settings">
+            <div class="settings-menu-item theme-toggle-item" role="button" tabindex="0"
+                :title="isDark ? t('app.lightMode') : t('app.darkMode')"
+                :aria-label="isDark ? t('app.lightMode') : t('app.darkMode')" @click="toggleTheme()"
+                @keydown.enter.prevent="toggleTheme()" @keydown.space.prevent="toggleTheme()">
+                <div class="settings-btn-content">
+                    <el-icon class="menu-icon-settings">
+                        <Sunny v-if="isDark" />
+                        <Moon v-else />
+                    </el-icon>
+                    <span>{{ isDark ? t('app.lightMode') : t('app.darkMode') }}</span>
+                </div>
+            </div>
             <div class="settings-menu-item" @click="showSettingsDialog = true">
                 <div class="settings-btn-content">
                     <el-icon class="menu-icon-settings">
@@ -636,6 +649,14 @@ const handleDeleteTask = async (event, task) => {
     .settings-menu-item {
         margin: 0 !important;
     }
+
+    .theme-toggle-item {
+        margin-bottom: 10px !important;
+    }
+
+    .theme-toggle-item .settings-btn-content span {
+        display: none;
+    }
 }
 
 @keyframes fadeIn {
@@ -752,6 +773,11 @@ const handleDeleteTask = async (event, task) => {
     background: #f0f6ff;
     border-color: #0057ff;
     box-shadow: 0 2px 8px rgba(0, 87, 255, 0.07);
+}
+
+.theme-toggle-item:focus-visible {
+    outline: 2px solid #0057ff;
+    outline-offset: 2px;
 }
 
 .settings-btn-content {

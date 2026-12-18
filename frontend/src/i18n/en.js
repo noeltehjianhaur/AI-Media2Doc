@@ -19,6 +19,8 @@ export default {
         newTask: 'New task',
         history: 'History',
         settings: 'Settings',
+        darkMode: 'Dark mode',
+        lightMode: 'Light mode',
         emptyHistory: 'No tasks yet',
         untitledFile: 'Untitled file',
         unknownStyle: 'Unknown style',
@@ -215,6 +217,11 @@ export default {
             spanish: 'Spanish',
             french: 'French',
             german: 'German'
+        },
+        appearance: {
+            title: 'Appearance',
+            darkMode: 'Dark mode',
+            darkModeTip: 'Use a dark colour scheme across the app. Until you choose, the app follows your system setting.'
         }
     }
 }

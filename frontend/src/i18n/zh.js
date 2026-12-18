@@ -19,6 +19,8 @@ export default {
         newTask: '新建任务',
         history: '历史任务',
         settings: '自定义配置',
+        darkMode: '深色模式',
+        lightMode: '浅色模式',
         emptyHistory: '暂无历史任务',
         untitledFile: '未命名文件',
         unknownStyle: '未知类型',
@@ -215,6 +217,11 @@ export default {
             spanish: '西班牙语',
             french: '法语',
             german: '德语'
+        },
+        appearance: {
+            title: '外观',
+            darkMode: '深色模式',
+            darkModeTip: '在整个应用中使用深色配色。在你手动选择之前，将跟随系统设置。'
         }
     }
 }

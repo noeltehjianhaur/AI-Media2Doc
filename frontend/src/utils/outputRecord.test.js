@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyPublicationResult, isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload } from './outputRecord'
+import { applyPublicationResult, isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload, withDarkPreviewStyle } from './outputRecord'
 
 describe('output record helpers', () => {
     it('detects explicit HTML records', () => {
@@ -21,6 +21,16 @@ describe('output record helpers', () => {
 
         expect(preview).toContain('src="data:image/svg+xml;charset=utf-8,')
         expect(preview).not.toContain('src="diagram.svg"')
+    })
+
+    it('adds the dark style after the record styles without touching the markup', () => {
+        const record = '<!doctype html><html><head><style>body{color:#182231}</style></head><body><h1>Title</h1></body></html>'
+        const dark = withDarkPreviewStyle(record)
+
+        expect(dark.indexOf('color-scheme:dark')).toBeGreaterThan(dark.indexOf('color:#182231'))
+        expect(dark.indexOf('color-scheme:dark')).toBeLessThan(dark.indexOf('</head>'))
+        expect(dark.replace(/<style>html\{color-scheme:dark\}.*?<\/style>/, '')).toBe(record)
+        expect(withDarkPreviewStyle('<h1>Bare</h1>')).toMatch(/^<h1>Bare<\/h1><style>.*color-scheme:dark/)
     })
 
     it('updates the stored path and HTML after a publication collision', () => {

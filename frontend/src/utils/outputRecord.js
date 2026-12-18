@@ -49,3 +49,21 @@ export const prepareHtmlPreview = (html, outputPath, outputFiles) => {
     }
     return preview
 }
+
+// The record is a separate document, so it cannot read the app's --m2d-* variables; these mirror them.
+const DARK_PREVIEW_STYLE = '<style>'
+    + 'html{color-scheme:dark}'
+    + 'body{background:#1d1e1f;color:#e6e8eb}'
+    + 'time{color:#8b929c}'
+    + 'svg text{fill:#e6e8eb}'
+    + 'svg rect{fill:#2a2b2d;stroke:#8b929c}'
+    + 'svg line,svg path{stroke:#8b929c}'
+    + 'img{background:#fff}'
+    + '</style>'
+
+// Placed after the record's own <style> so equal-specificity rules lose to it. Download output never goes through this.
+export const withDarkPreviewStyle = (html) => {
+    const head = /<\/head>/i.exec(html)
+    if (!head) return html + DARK_PREVIEW_STYLE
+    return html.slice(0, head.index) + DARK_PREVIEW_STYLE + html.slice(head.index)
+}

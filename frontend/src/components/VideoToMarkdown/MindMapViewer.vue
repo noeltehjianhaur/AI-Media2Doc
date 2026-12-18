@@ -24,6 +24,8 @@ import { FullScreen } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import MindMap from 'simple-mind-map'
 import MindMapFullscreen from './MindMapFullscreen.vue'
+import { getMindMapThemeOptions } from '../../utils/mindMapTheme'
+import { isDark } from '../../utils/theme'
 
 const { t } = useI18n()
 
@@ -103,7 +105,9 @@ const initMindMap = async () => {
             textAutoWrap: true,
             nodeTextEdit: false,
             mousewheelAction: 'move',
-            enableMouseWheel: true
+            enableMouseWheel: true,
+            // Same colour as --m2d-surface-2 behind the container in dark mode.
+            ...getMindMapThemeOptions(isDark.value, '#232425')
         })
         mindMapInstance.value.render()
         setTimeout(() => adjustView(), 120)
@@ -149,6 +153,7 @@ onBeforeUnmount(() => {
 
 watch(() => props.content, () => initMindMap())
 watch(() => props.mapHeight, () => initMindMap())
+watch(isDark, () => initMindMap())
 </script>
 
 <style scoped>

@@ -4,6 +4,23 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/src/assets/logo.png" />
+  <script>
+    // Apply the saved or system theme before first paint to avoid a white flash.
+    // Keep the rule in sync with resolveTheme() in src/utils/theme.js.
+    (function () {
+      try {
+        var theme = localStorage.getItem('displayTheme')
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        if (theme === 'dark') document.documentElement.classList.add('dark')
+      } catch (e) { /* the app falls back to the light theme */ }
+    })()
+  </script>
+  <style>
+    /* Same values as `html.dark` in src/dark-theme.css, so the page is dark before the bundle's CSS arrives. */
+    html.dark { color-scheme: dark; background-color: #1d1e1f; }
+  </style>
 </head>
 
 <body>
