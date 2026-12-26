@@ -15,6 +15,7 @@ import { saveTask, getTaskByID, getReusableTranscription } from '../../utils/db'
 import { eventBus } from '../../utils/eventBus'
 import { createOutputRecord } from '../../apis/outputRecordService'
 import { formatTranscript, getGenerationLanguageDefaults, isSafeFolderName } from '../../utils/generationConfig'
+import { recordAppError } from '../../utils/errorLog'
 
 const stepDefs = [
   { titleKey: 'steps.initFfmpeg', icon: 'Promotion', status: 'wait' },
@@ -303,6 +304,7 @@ const startProcessing = async () => {
     }
   } catch (e) {
     updateStepStatus(activeStep.value, 'error')
+    recordAppError(e, { source: 'File processing' })
     ElMessage.error(e.message || t('process.failed'))
   } finally {
     isProcessing.value = false
@@ -401,6 +403,7 @@ const startLinkProcessing = async () => {
     }
   } catch (e) {
     updateStepStatus(activeStep.value, 'error')
+    recordAppError(e, { source: 'Link processing' })
     ElMessage.error(e.message || t('process.failed'))
   } finally {
     isProcessing.value = false

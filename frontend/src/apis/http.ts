@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig, AxiosResponse, AxiosInstance } from 'axios'
 import { ElMessage } from 'element-plus'
 import { API_BASE_URL } from '../config'
 import { APIResponse } from './types'
+import { recordAppError } from '../utils/errorLog'
 
 /**
  * 统一的API请求错误
@@ -61,6 +62,7 @@ class HttpService {
         if (data && typeof data === 'object' && 'success' in data && !data.success) {
           const message = data.error?.message || '请求失败'
           console.error('API业务错误:', message, data.error)
+          recordAppError(message, { source: response.config.url || 'API', status: response.status })
           ElMessage.error(message)
           throw new ApiError(message, response.status, data)
         }
@@ -95,6 +97,7 @@ class HttpService {
         }
         
         console.error(`API错误 [${status}]:`, message, data)
+        recordAppError(message, { source: error.config?.url || 'API', status })
         ElMessage.error(message)
         
         return Promise.reject(new ApiError(message, status, data))

@@ -70,6 +70,16 @@ export default {
         mediaEstimate: '预计输入：{duration}，{size} MB。',
         videoTooLarge: '音频 + 视频输入不能超过配置的 {size} MB 限制。'
     },
+    errorLog: {
+        title: '错误日志',
+        details: '最近错误',
+        empty: '暂无错误记录',
+        clear: '清空日志',
+        copy: '复制详情',
+        quota: '服务额度已用尽',
+        quotaHint: '请检查服务商额度或账单，等待额度重置，或切换到其他已配置的模型。',
+        unknownSource: '应用'
+    },
     styles: {
         unified: '全部内容',
         note: '知识笔记',

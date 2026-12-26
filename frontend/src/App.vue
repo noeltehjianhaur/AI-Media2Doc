@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 import AppSidebar from './components/AppSidebar.vue'
 import VideoToMarkdown from './components/VideoToMarkdown/index.vue'
 import TaskDetail from './components/VideoToMarkdown/TaskDetail.vue'
+import ErrorLogPanel from './components/ErrorLogPanel.vue'
 import { eventBus } from './utils/eventBus'
 import { refreshProviderUsage } from './apis/providerUsageService'
 
@@ -62,6 +63,7 @@ onBeforeUnmount(() => {
         </template>
       </div>
     </div>
+    <ErrorLogPanel />
 
   </div>
 </template>

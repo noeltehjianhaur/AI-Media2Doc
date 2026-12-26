@@ -70,6 +70,16 @@ export default {
         mediaEstimate: 'Estimated input: {duration}, {size} MB.',
         videoTooLarge: 'Audio + Video input cannot exceed the configured {size} MB limit.'
     },
+    errorLog: {
+        title: 'Error log',
+        details: 'Recent errors',
+        empty: 'No errors recorded',
+        clear: 'Clear log',
+        copy: 'Copy details',
+        quota: 'Provider quota exceeded',
+        quotaHint: 'Check your provider quota or billing, wait for the quota reset, or switch to another configured model.',
+        unknownSource: 'App'
+    },
     styles: {
         unified: 'All content',
         note: 'Study notes',
