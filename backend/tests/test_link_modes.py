@@ -1,6 +1,7 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+from core.exceptions import ExternalServiceException
 from models import ProcessingMode
 from routers import audio, link
 
@@ -19,12 +20,13 @@ class LinkModeTests(unittest.TestCase):
         )
 
         with patch("routers.link.download_media") as download, patch(
-            "routers.link.run_transcription_task"
-        ) as run:
+            "routers.audio.analyze_video",
+            return_value=({"segments": [{"text": "Video speech"}]}, {}),
+        ) as analyze:
             link.run_link_transcription_task(task_id, url)
 
         download.assert_not_called()
-        run.assert_called_once_with(task_id, None)
+        analyze.assert_called_once_with(filename=None, source_url=url)
 
     def test_audio_mode_requests_mp3(self):
         with patch("routers.link._download_with_ytdlp", return_value=b"audio") as download:
@@ -35,6 +37,51 @@ class LinkModeTests(unittest.TestCase):
         self.assertEqual(data, b"audio")
         self.assertEqual((extension, content_type), ("mp3", "audio/mpeg"))
         self.assertEqual(download.call_args.args[1], ProcessingMode.AUDIO)
+
+    def test_xhs_short_share_link_resolves_to_the_post_url(self):
+        destination = (
+            "https://www.xiaohongshu.com/discovery/item/"
+            "6b2d155100000000250395e2?xsec_source=app_share&xsec_token=fixture"
+        )
+        response = Mock(status_code=302, headers={"Location": destination})
+
+        with patch("routers.link.requests.get", return_value=response) as get:
+            normalized = link.normalize_video_url("http://xhslink.com/o/example")
+
+        self.assertEqual(normalized, destination)
+        get.assert_called_once_with(
+            "http://xhslink.com/o/example",
+            allow_redirects=False,
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=15,
+        )
+        response.close.assert_called_once()
+
+    def test_rednote_url_maps_to_the_matching_xhs_post(self):
+        url = (
+            "https://www.rednote.com/discovery/item/"
+            "6b2d155100000000250395e2?xsec_token=fixture\\&xsec_source=pc_collect"
+        )
+
+        normalized = link.normalize_video_url(url)
+
+        self.assertEqual(
+            normalized,
+            "https://www.xiaohongshu.com/discovery/item/"
+            "6b2d155100000000250395e2?xsec_token=fixture&xsec_source=pc_collect",
+        )
+
+    def test_xhs_short_link_rejects_external_redirects(self):
+        response = Mock(
+            status_code=302,
+            headers={"Location": "http://127.0.0.1/private"},
+        )
+
+        with patch("routers.link.requests.get", return_value=response):
+            with self.assertRaises(ExternalServiceException):
+                link.normalize_video_url("http://xhslink.com/o/example")
+
+        response.close.assert_called_once()
 
 
 if __name__ == "__main__":

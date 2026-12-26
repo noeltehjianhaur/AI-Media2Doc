@@ -12,6 +12,9 @@ export const generateMarkdownResult = async (text: string, contentStyle: string,
 
 
   try {
+    if (!text.trim()) {
+      throw new Error('No transcript content is available to generate a document')
+    }
     let prompt = buildGenerationPrompt(text, language1, language2)
     // add remarks
     if (remarks.length > 0) {

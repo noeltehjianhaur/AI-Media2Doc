@@ -14,7 +14,7 @@ import { getAudioUploadUrl, uploadFile } from '../../apis'
 import { saveTask, getTaskByID, getReusableTranscription } from '../../utils/db'
 import { eventBus } from '../../utils/eventBus'
 import { createOutputRecord } from '../../apis/outputRecordService'
-import { getGenerationLanguageDefaults, isSafeFolderName } from '../../utils/generationConfig'
+import { formatTranscript, getGenerationLanguageDefaults, isSafeFolderName } from '../../utils/generationConfig'
 
 const stepDefs = [
   { titleKey: 'steps.initFfmpeg', icon: 'Promotion', status: 'wait' },
@@ -308,26 +308,6 @@ const startProcessing = async () => {
     isProcessing.value = false
     showStartButton.value = false
   }
-}
-
-// 将转写分段格式化为带时间标记的文本
-function formatTranscript(segments) {
-  if (Array.isArray(segments) && segments.length > 0 && typeof segments[0] === 'object' && 'text' in segments[0]) {
-    return segments.map(seg => {
-      const startMin = Math.floor(seg.start_time / 60000)
-      const startSec = Math.floor((seg.start_time % 60000) / 1000)
-      const endMin = Math.floor(seg.end_time / 60000)
-      const endSec = Math.floor((seg.end_time % 60000) / 1000)
-      const startTime = `${startMin.toString().padStart(2, '0')}:${startSec.toString().padStart(2, '0')}`
-      const endTime = `${endMin.toString().padStart(2, '0')}:${endSec.toString().padStart(2, '0')}`
-      const startTotalSec = Math.floor(seg.start_time / 1000)
-      const endTotalSec = Math.floor(seg.end_time / 1000)
-
-      const visualContext = [seg.on_screen_text, ...(seg.visual_actions || [])].filter(Boolean).join('; ')
-      return `[${startTime} - ${endTime} 时间范围秒数:(${startTotalSec}s-${endTotalSec}s)] ${seg.text}${visualContext ? `\nVisual context: ${visualContext}` : ''}`
-    }).join('\n')
-  }
-  return segments
 }
 
 const handleLinkSubmitted = async (url) => {

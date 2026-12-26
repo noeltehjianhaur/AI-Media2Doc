@@ -1,4 +1,7 @@
+import json
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
@@ -63,6 +66,66 @@ class ApiRouteTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["data"]["output_path"].endswith("/index.html"))
+
+    @patch("routers.audio.delete_object")
+    @patch("google.genai.Client")
+    @patch("services.gemini_video.requests.get")
+    @patch("services.gemini_video.generate_download_url", return_value="https://storage.example/video")
+    @patch("services.gemini_video.get_model_candidates", return_value=[{"model": "test-video"}])
+    @patch("routers.link.upload_bytes")
+    @patch("routers.link.download_media", return_value=(b"fixture-video", "mp4", "video/mp4"))
+    def test_downloaded_video_link_uses_its_media_and_preserves_transcript(
+        self, download, upload, _models, download_url, storage_get, gemini, delete
+    ):
+        url = "https://www.rednote.com/discovery/item/fixture"
+        spoken = "The copper telescope tracks Saturn."
+        stored_media = storage_get.return_value.__enter__.return_value
+        stored_media.headers = {}
+        stored_media.iter_content.return_value = [b"fixture-video"]
+        provider_file = SimpleNamespace(name="files/fixture", state="ACTIVE")
+        provider = gemini.return_value
+
+        def upload_video(file, config):
+            self.assertEqual(Path(file).read_bytes(), b"fixture-video")
+            self.assertEqual(config["mime_type"], "video/mp4")
+            return provider_file
+
+        def transcribe(**request):
+            self.assertIs(request["contents"][0], provider_file)
+            return SimpleNamespace(text=json.dumps({
+                "segments": [{"start_seconds": 1, "end_seconds": 3, "spoken_text": spoken}],
+            }))
+
+        provider.files.upload.side_effect = upload_video
+        provider.models.generate_content.side_effect = transcribe
+
+        submission = self.client.post("/api/v1/link/transcription-tasks", json={
+            "url": url, "processing_mode": "audio_video",
+        })
+        self.assertEqual(submission.status_code, 200)
+        task_id = submission.json()["data"]["task_id"]
+        source_key = f"temporary/{task_id}/source.mp4"
+        download.assert_called_once()
+        self.assertEqual(download.call_args.args[0], url)
+        upload.assert_called_once_with(source_key, b"fixture-video", "video/mp4")
+        download_url.assert_called_once_with(source_key)
+        delete.assert_called_once_with(source_key)
+
+        task = self.client.get(f"/api/v1/audio/transcription-tasks/{task_id}").json()["data"]
+        self.assertEqual(task["status"], "finished")
+        self.assertEqual(task["result"][0]["text"], spoken)
+        record = self.client.post("/api/v1/records", json={
+            "processing_mode": "audio_video",
+            "transcript": task["result"],
+            "generated_content": f"# Telescope demonstration\n\n### Summary\n{spoken}",
+            "visual_analysis": task["visual_analysis"],
+            "metadata": {"source_type": "link", "source_url": url},
+        })
+        self.assertEqual(record.status_code, 200)
+        data = record.json()["data"]
+        document = data["files"][data["output_path"]]
+        self.assertIn(url, document)
+        self.assertIn(f"<h2>Transcript</h2><pre>{spoken}</pre>", document)
 
     def test_output_folder_validation(self):
         payload = {"transcript": "hello", "generated_content": "summary", "metadata": {}, "title": "Demo"}

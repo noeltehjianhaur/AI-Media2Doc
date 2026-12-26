@@ -29,6 +29,7 @@ Analyze the complete video, including speech and visible content. Return JSON on
   "flowchart": [{"source": "", "target": "", "label": ""}]
 }
 Use timestamps from the video. Never emit HTML or JavaScript. Include only observed facts.
+Transcribe actual speech in spoken_text. If there is no speech, leave it empty and describe only what is visible in the video.
 """.strip()
 
 
@@ -47,9 +48,23 @@ def parse_visual_response(value: str) -> Dict[str, Any]:
     except (TypeError, json.JSONDecodeError) as error:
         raise ExternalServiceException("Gemini video", "Invalid structured response") from error
 
+    if not isinstance(raw, dict) or not isinstance(raw.get("segments"), list):
+        raise ExternalServiceException("Gemini video", "Invalid structured response")
+
     segments = []
-    for item in raw.get("segments", []):
+    for item in raw["segments"]:
         if not isinstance(item, dict):
+            continue
+        spoken_text = item.get("spoken_text")
+        spoken_text = spoken_text.strip() if isinstance(spoken_text, str) else ""
+        on_screen_text = item.get("on_screen_text")
+        on_screen_text = on_screen_text.strip() if isinstance(on_screen_text, str) else ""
+        actions = item.get("visual_actions")
+        visual_actions = (
+            [action.strip() for action in actions if isinstance(action, str) and action.strip()]
+            if isinstance(actions, list) else []
+        )
+        if not (spoken_text or on_screen_text or visual_actions):
             continue
         start = max(float(item.get("start_seconds", 0) or 0), 0)
         end = max(float(item.get("end_seconds", start) or start), start)
@@ -57,14 +72,15 @@ def parse_visual_response(value: str) -> Dict[str, Any]:
             {
                 "start_time": int(start * 1000),
                 "end_time": int(end * 1000),
-                "text": str(item.get("spoken_text", "")).strip(),
-                "on_screen_text": str(item.get("on_screen_text", "")).strip(),
-                "visual_actions": [
-                    str(action) for action in item.get("visual_actions", []) if action
-                ],
+                "text": spoken_text,
+                "on_screen_text": on_screen_text,
+                "visual_actions": visual_actions,
                 "important": bool(item.get("important", False)),
             }
         )
+
+    if not segments:
+        raise ExternalServiceException("Gemini video", "No spoken or visual transcript was returned")
 
     flowchart = []
     for edge in raw.get("flowchart", []):

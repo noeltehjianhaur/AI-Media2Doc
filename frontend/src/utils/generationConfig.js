@@ -38,6 +38,24 @@ export function isSafeFolderName(value) {
   return !name || /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,62}[A-Za-z0-9])?$/.test(name)
 }
 
+export function formatTranscript(transcript) {
+  if (!Array.isArray(transcript)) return transcript?.trim() ?? ''
+
+  const formatTime = seconds =>
+    `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
+
+  return transcript.flatMap(segment => {
+    const text = segment.text?.trim()
+    const visualContext = [segment.on_screen_text, ...(segment.visual_actions || [])]
+      .map(value => value?.trim()).filter(Boolean).join('; ')
+    if (!text && !visualContext) return []
+
+    const start = Math.floor(segment.start_time / 1000)
+    const end = Math.floor(segment.end_time / 1000)
+    return `[${formatTime(start)} - ${formatTime(end)} 时间范围秒数:(${start}s-${end}s)] ${text || ''}${visualContext ? `\nVisual context: ${visualContext}` : ''}`
+  }).join('\n')
+}
+
 export function buildGenerationPrompt(text, language1, language2) {
   return `Create one complete Markdown document from the source below.
 Produce all five sections in ${language1} and again in ${language2}. Do not omit or merge either language.
@@ -58,7 +76,8 @@ Use this exact structure, keeping the English section headings so they can be re
 ### Mindmap
 
 Write the content under each section in its respective language. Make the Study Notes detailed, Xiaohongshu engaging, WeChat Articles well structured, and Summary concise. Under each Mindmap heading, provide a single nested Markdown bullet list representing the root and branches; indent child bullets by two spaces. Do not use JSON, code fences, scripts or external resources for the mindmap.
-Preserve important facts without inventing details. Where source timestamps are available, include relevant time ranges and optional screenshot markers on their own lines as #image[seconds], using integer seconds.
+Use only the supplied transcript and visual context as factual sources. Do not infer speech from visual context or add facts from user remarks. Replace "Document title" with a title grounded in the source.
+Where source timestamps are available, include relevant time ranges and optional screenshot markers on their own lines as #image[seconds], using integer seconds.
 Return only the Markdown document.
 
 <text_content>

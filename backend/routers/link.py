@@ -2,7 +2,9 @@
 import os
 import glob
 import tempfile
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import urljoin, urlparse, urlunparse
+
+import requests
 
 from fastapi import APIRouter, BackgroundTasks
 
@@ -17,11 +19,72 @@ from utils.s3 import upload_bytes
 router = APIRouter(prefix="/link", tags=["Link"])
 logger = get_logger(__name__)
 
+XHS_HOSTS = {
+    "xhslink.com",
+    "www.xhslink.com",
+    "rednote.com",
+    "www.rednote.com",
+    "xiaohongshu.com",
+    "www.xiaohongshu.com",
+}
+
+
+def _resolve_xhs_short_url(url: str) -> str:
+    """Follow XHS share redirects while keeping redirects on XHS domains."""
+    current_url = url
+    for _ in range(5):
+        parsed = urlparse(current_url)
+        host = (parsed.hostname or "").lower()
+        if host not in XHS_HOSTS:
+            raise ExternalServiceException(
+                "Link download",
+                "Xiaohongshu share link redirected to an unsupported host",
+            )
+        if host not in {"xhslink.com", "www.xhslink.com"}:
+            return current_url
+
+        try:
+            response = requests.get(
+                current_url,
+                allow_redirects=False,
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=15,
+            )
+        except requests.RequestException as error:
+            raise ExternalServiceException(
+                "Link download", f"Unable to resolve Xiaohongshu share link: {error}"
+            ) from error
+
+        try:
+            if response.status_code not in {301, 302, 303, 307, 308}:
+                raise ExternalServiceException(
+                    "Link download",
+                    "Xiaohongshu share link did not redirect to a post",
+                )
+            location = response.headers.get("Location")
+        finally:
+            response.close()
+
+        if not location:
+            raise ExternalServiceException(
+                "Link download", "Xiaohongshu share link returned no destination"
+            )
+        current_url = urljoin(current_url, location)
+
+    raise ExternalServiceException(
+        "Link download", "Too many redirects resolving Xiaohongshu share link"
+    )
+
 
 def normalize_video_url(url: str) -> str:
-    """Map Rednote's public domain to yt-dlp's XiaoHongShu extractor domain."""
+    """Resolve XHS short links and map Rednote pages to yt-dlp's XHS extractor."""
+    url = url.strip().replace("\\&", "&")
     parsed = urlparse(url)
-    host = parsed.netloc.lower().split(":")[0]
+    host = (parsed.hostname or "").lower()
+    if host in {"xhslink.com", "www.xhslink.com"}:
+        url = _resolve_xhs_short_url(url)
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
     if host in {"rednote.com", "www.rednote.com"} and parsed.path.startswith(
         "/discovery/item/"
     ):

@@ -132,7 +132,7 @@ browser's task history. The saved record does not need to be transcribed again.
 - **Output folder** – optionally name the record folder using 1–64 ASCII letters, digits, underscores, or hyphens, beginning and ending with a letter or digit. Leave it blank to use the sanitized document heading, falling back to a transcript-derived title. Records use `records/audio-video/YYYY/MM/<name>-YYYYMMDD-HHMMSS-NN/index.html` with UTC recording time (creation time if unavailable) and a sequence starting at `00`.
 - **Interface language** – switch the whole UI between English and Simplified Chinese under **Settings → Language**.
 - **File upload** – MP4, MOV, AVI, MKV, WebM and MP3 are supported.
-- **Video link transcription** – paste a video or web page link on the upload screen. Success depends on platform restrictions; some sites block downloads.
+- **Video link transcription** – paste a video or web page link on the upload screen. Audio + Video sends supported YouTube links directly to Gemini; for other sites, it sends the downloaded video, not the webpage. If no spoken or visual transcript is available, document generation stops. Success depends on platform restrictions; some sites block downloads.
 
 ### 👾 Developer's Note
 

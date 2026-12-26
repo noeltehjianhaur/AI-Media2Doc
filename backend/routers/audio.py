@@ -143,7 +143,7 @@ def run_transcription_task(task_id, filename):
         if task["processing_mode"] == ProcessingMode.AUDIO_VIDEO.value:
             visual_analysis, usage = analyze_video(
                 filename=filename or None,
-                source_url=task.get("source_url"),
+                source_url=None if filename else task.get("source_url"),
             )
             task["visual_analysis"] = visual_analysis
             task["text"] = visual_analysis["segments"]
