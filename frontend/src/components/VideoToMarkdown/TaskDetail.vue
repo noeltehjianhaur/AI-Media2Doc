@@ -9,7 +9,8 @@ import { ElMessage } from 'element-plus'
 import { publishOutputRecord } from '../../apis/outputRecordService'
 import { updateTask } from '../../utils/db'
 import { eventBus } from '../../utils/eventBus'
-import { applyPublicationResult } from '../../utils/outputRecord'
+import { applyPublicationResult, canPublishOutputRecord, outputRecordTitle } from '../../utils/outputRecord'
+import { recordAppError } from '../../utils/errorLog'
 
 const { t } = useI18n()
 
@@ -29,16 +30,20 @@ const showChatPanel = ref(false)
 const openChatPanel = () => { showChatPanel.value = true }
 const closeChatPanel = () => { showChatPanel.value = false }
 const publishing = ref(false)
-const retryPublication = async () => {
+const publicationStatus = computed(() => props.task.publication?.status || null)
+const canPublishOutput = computed(() => canPublishOutputRecord(props.task))
+const publishOutput = async () => {
     publishing.value = true
     try {
-        const result = await publishOutputRecord(props.task.outputPath || props.task.fileName, props.task.outputFiles)
+        const result = await publishOutputRecord(outputRecordTitle(props.task), props.task.outputFiles)
         applyPublicationResult(props.task, result)
         await updateTask(props.task)
         eventBus.emit('task-updated')
-        ElMessage.success('Output published')
+        ElMessage.success(t('process.publicationSucceeded'))
     } catch (error) {
-        ElMessage.error(error.message || 'Publication failed')
+        const message = error.message || t('process.publicationFailed')
+        recordAppError(message, { source: 'GitHub publication' })
+        ElMessage.error(message)
     } finally {
         publishing.value = false
     }
@@ -60,9 +65,11 @@ const retryPublication = async () => {
             </div>
         </div>
 
-        <div v-if="task.publication?.status === 'failed'" class="retry-publish">
-            <span>{{ t('process.publicationFailed') }}</span>
-            <el-button :icon="Upload" :loading="publishing" @click="retryPublication">Retry publication</el-button>
+        <div v-if="canPublishOutput" class="retry-publish">
+            <span>{{ publicationStatus === 'failed' ? t('process.publicationFailed') : t('process.publicationNotRequested') }}</span>
+            <el-button :icon="Upload" :loading="publishing" @click="publishOutput">
+                {{ publicationStatus === 'failed' ? t('process.retryPublication') : t('process.publishOutput') }}
+            </el-button>
         </div>
 
         <!-- 悬浮AI助手按钮 -->

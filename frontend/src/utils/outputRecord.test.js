@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyPublicationResult, isHtmlRecord, outputDownloadName, prepareHtmlPreview, standaloneHtmlDownload, withDarkPreviewStyle } from './outputRecord'
+import { applyPublicationResult, canPublishOutputRecord, isHtmlRecord, outputDownloadName, outputRecordTitle, prepareHtmlPreview, standaloneHtmlDownload, withDarkPreviewStyle } from './outputRecord'
 
 describe('output record helpers', () => {
     it('detects explicit HTML records', () => {
@@ -43,6 +43,22 @@ describe('output record helpers', () => {
         expect(task.outputContent).toBe('new')
         expect(task.outputManifest.output_path).toBe('new/index.html')
         expect(task.publication).toEqual({ status: 'published', commit_sha: 'abc' })
+    })
+
+    it('offers publication for saved output that was never published', () => {
+        const task = {
+            fileName: 'Fallback title',
+            outputPath: 'records/demo/index.html',
+            outputFiles: { 'records/demo/index.html': '<html>record</html>' },
+            outputManifest: { title: 'Record title' },
+            publication: null
+        }
+
+        expect(canPublishOutputRecord(task)).toBe(true)
+        expect(canPublishOutputRecord({ ...task, publication: { status: 'failed' } })).toBe(true)
+        expect(canPublishOutputRecord({ ...task, publication: { status: 'published' } })).toBe(false)
+        expect(canPublishOutputRecord({ ...task, outputFiles: {} })).toBe(false)
+        expect(outputRecordTitle(task)).toBe('Record title')
     })
 
     it('downloads one HTML document directly while keeping multi-file records zipped', () => {

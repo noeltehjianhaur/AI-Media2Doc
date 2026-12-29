@@ -294,6 +294,9 @@ const startProcessing = async () => {
     const taskId = await saveTask(task)
     eventBus.emit('task-updated')
     if (outputRecord.publication?.status === 'failed') {
+      recordAppError(outputRecord.publication.error_message || t('process.publicationFailed'), {
+        source: 'GitHub publication', status: outputRecord.publication.error_code
+      })
       ElMessage.warning(t('process.publicationFailed'))
     } else {
       ElMessage.success(t('process.completed'))
@@ -395,6 +398,9 @@ const startLinkProcessing = async () => {
     const savedId = await saveTask(task)
     eventBus.emit('task-updated')
     if (outputRecord.publication?.status === 'failed') {
+      recordAppError(outputRecord.publication.error_message || t('process.publicationFailed'), {
+        source: 'GitHub publication', status: outputRecord.publication.error_code
+      })
       ElMessage.warning(t('process.publicationFailed'))
     }
     const savedTask = await getTaskByID(savedId)

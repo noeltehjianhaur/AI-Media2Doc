@@ -18,6 +18,12 @@ export const applyPublicationResult = (task, result) => {
     if (manifest) task.outputManifest = manifest
 }
 
+export const canPublishOutputRecord = (task) =>
+    !!task && task.publication?.status !== 'published' && Object.keys(task.outputFiles || {}).length > 0
+
+export const outputRecordTitle = (task) =>
+    task?.outputManifest?.title || task?.fileName || task?.outputPath || 'Untitled record'
+
 export const standaloneHtmlDownload = (files, outputPath, outputContent, taskId) => {
     const entries = Object.entries(files || {})
     if (entries.length > 1) return null

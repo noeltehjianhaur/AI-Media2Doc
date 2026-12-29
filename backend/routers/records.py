@@ -75,12 +75,15 @@ async def create_output_record(request: OutputRecordRequest):
             publication = {"status": "published", **result}
         except Exception as error:
             if isinstance(error, ExternalServiceException):
-                logger.error("GitHub publication failed: %s", error.message)
+                error_message = error.message
+                logger.error("GitHub publication failed: %s", error_message)
             else:
+                error_message = f"Unexpected error while publishing output ({type(error).__name__})"
                 logger.error("GitHub publication failed (%s)", type(error).__name__)
             publication = {
                 "status": "failed",
                 "error_code": "github_publication_failed",
+                "error_message": error_message,
             }
     return success_response(
         data={

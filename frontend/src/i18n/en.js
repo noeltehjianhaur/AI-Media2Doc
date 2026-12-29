@@ -104,6 +104,10 @@ export default {
         alreadyProcessedSameStyle: 'This audio was already processed with the same style, see history',
         completed: 'Content generated successfully',
         publicationFailed: 'Content saved, but GitHub publication failed. Retry publication from the saved record.',
+        publicationNotRequested: 'This saved record has not been uploaded to GitHub yet.',
+        publishOutput: 'Publish to GitHub',
+        retryPublication: 'Retry publication',
+        publicationSucceeded: 'Output published to GitHub',
         failed: 'Processing failed'
     },
     result: {

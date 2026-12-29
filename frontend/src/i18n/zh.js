@@ -104,6 +104,10 @@ export default {
         alreadyProcessedSameStyle: '该音频已以相同风格处理过，请在历史记录中查看',
         completed: '图文内容生成完成',
         publicationFailed: '内容已保存，但 GitHub 发布失败。请在保存的记录中重试发布。',
+        publicationNotRequested: '此记录已保存在本地，尚未上传到 GitHub。',
+        publishOutput: '发布到 GitHub',
+        retryPublication: '重试发布',
+        publicationSucceeded: '已发布到 GitHub',
         failed: '处理失败'
     },
     result: {

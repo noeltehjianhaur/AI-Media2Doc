@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
 from app import app
+from core.exceptions import ExternalServiceException
 
 
 class ApiRouteTests(unittest.TestCase):
@@ -211,8 +212,35 @@ class ApiRouteTests(unittest.TestCase):
             )
         data = response.json()["data"]
         self.assertEqual(data["publication"]["status"], "failed")
+        self.assertEqual(
+            data["publication"]["error_message"],
+            "Unexpected error while publishing output (RuntimeError)",
+        )
         self.assertIn(data["output_path"], data["files"])
         self.assertNotIn("secret-token", response.text + str(logs.output))
+
+    @patch(
+        "routers.records.publish_bundle",
+        side_effect=ExternalServiceException("GitHub output", "GitHub returned HTTP 403"),
+    )
+    def test_failed_publication_returns_safe_service_diagnostic(self, _publish):
+        response = self.client.post("/api/v1/records", json={
+            "processing_mode": "audio",
+            "transcript": "hello",
+            "generated_content": "# Summary",
+            "metadata": {},
+            "title": "Demo",
+            "publish": True,
+        })
+
+        self.assertEqual(response.status_code, 200)
+        publication = response.json()["data"]["publication"]
+        self.assertEqual(publication["status"], "failed")
+        self.assertEqual(publication["error_code"], "github_publication_failed")
+        self.assertEqual(
+            publication["error_message"],
+            "External service error from GitHub output: GitHub returned HTTP 403",
+        )
 
 
 if __name__ == "__main__":
