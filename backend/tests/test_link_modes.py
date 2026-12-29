@@ -71,6 +71,27 @@ class LinkModeTests(unittest.TestCase):
             "6b2d155100000000250395e2?xsec_token=fixture&xsec_source=pc_collect",
         )
 
+    def test_xhs_format_selector_skips_unknown_codec_direct_format(self):
+        url = "https://www.xiaohongshu.com/discovery/item/example"
+
+        video_format = link._format_selector(url, ProcessingMode.AUDIO_VIDEO)
+        audio_format = link._format_selector(url, ProcessingMode.AUDIO)
+
+        self.assertIn("[vcodec!=none][acodec!=none]", video_format)
+        self.assertIn("[acodec!=none]", audio_format)
+        self.assertNotIn("/best[ext=mp4]/best", video_format)
+
+    def test_other_sites_keep_the_existing_format_selection(self):
+        url = "https://example.com/video"
+
+        self.assertEqual(
+            link._format_selector(url, ProcessingMode.AUDIO_VIDEO),
+            "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+        )
+        self.assertEqual(
+            link._format_selector(url, ProcessingMode.AUDIO), "bestaudio/best"
+        )
+
     def test_xhs_short_link_rejects_external_redirects(self):
         response = Mock(
             status_code=302,

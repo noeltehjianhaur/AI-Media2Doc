@@ -99,6 +99,23 @@ def is_youtube_url(url: str) -> bool:
     return host in {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"}
 
 
+def _format_selector(url: str, processing_mode: ProcessingMode) -> str:
+    host = (urlparse(url).hostname or "").lower()
+    if host in {"xiaohongshu.com", "www.xiaohongshu.com"}:
+        # XHS exposes a large "direct" placeholder with unknown codecs. yt-dlp
+        # ranks it above the real, small muxed MP4 formats unless codecs are required.
+        if processing_mode == ProcessingMode.AUDIO:
+            return "bestaudio[acodec!=none]/best[ext=mp4][acodec!=none]"
+        return (
+            "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
+            "best[ext=mp4][vcodec!=none][acodec!=none]/"
+            "best[vcodec!=none][acodec!=none]"
+        )
+    if processing_mode == ProcessingMode.AUDIO:
+        return "bestaudio/best"
+    return "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best"
+
+
 def _download_with_ytdlp(url: str, processing_mode: ProcessingMode) -> bytes:
     """Download audio or merged video bytes with yt-dlp."""
     try:
@@ -109,6 +126,7 @@ def _download_with_ytdlp(url: str, processing_mode: ProcessingMode) -> bytes:
         )
 
     normalized_url = normalize_video_url(url)
+    format_selector = _format_selector(normalized_url, processing_mode)
     if normalized_url != url:
         logger.info("Normalized Rednote URL for XiaoHongShu extraction")
 
@@ -116,9 +134,7 @@ def _download_with_ytdlp(url: str, processing_mode: ProcessingMode) -> bytes:
         stem = "audio" if processing_mode == ProcessingMode.AUDIO else "video"
         outtmpl = os.path.join(workdir, f"{stem}.%(ext)s")
         options = {
-            "format": "bestaudio/best"
-            if processing_mode == ProcessingMode.AUDIO
-            else "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+            "format": format_selector,
             "outtmpl": outtmpl,
             "quiet": True,
             "noplaylist": True,
