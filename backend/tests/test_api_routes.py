@@ -53,6 +53,22 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(set(response.json()["data"]), {"audio", "video", "text"})
 
+    @patch("services.model_routing.env.GEMINI_API_KEY", "test-key")
+    @patch("services.model_routing.env.GEMINI_BASE_URL", "https://gemini.example/openai/")
+    def test_gemini_model_settings_route_includes_multimodal_choices(self):
+        response = self.client.get("/api/v1/llm/models")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()["data"]
+        model_ids = {model["id"] for model in data["models"]}
+        self.assertTrue(data["configured"])
+        self.assertEqual(len(model_ids), 10)
+        self.assertIn("gemini-3.6-flash", model_ids)
+        self.assertIn("gemini-4-hydrogen", model_ids)
+        self.assertTrue(
+            all(model.get("preview") for model in data["models"] if model["id"].endswith("preview"))
+        )
+
     def test_audio_record_route(self):
         response = self.client.post(
             "/api/v1/records",

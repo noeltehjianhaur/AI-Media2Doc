@@ -1,5 +1,6 @@
 import httpService from './http'
 import type { APIResponse, ProcessingMode } from './types'
+import { getSelectedGeminiModel } from './geminiModelsService'
 
 export interface OutputRecordResponse {
     title: string
@@ -30,7 +31,8 @@ export const createOutputRecord = async (payload: {
             metadata: payload.metadata,
             visual_analysis: payload.visualAnalysis,
             screenshots: payload.screenshots || [],
-            publish: payload.publish || false
+            publish: payload.publish || false,
+            model: getSelectedGeminiModel()
         }
     })
     if (!response.success || !response.data) {

@@ -1,6 +1,7 @@
 import httpService from './http'
 import { APIResponse } from './types'
 import { GENERATION_LANGUAGES } from '../utils/generationConfig'
+import { getSelectedGeminiModel } from './geminiModelsService'
 
 export const TARGET_LANGUAGES = [
     { value: '', labelKey: 'settings.language.original' },
@@ -40,7 +41,8 @@ export const translateText = async (
             text,
             target_language: targetLanguage,
             timeout,
-            max_tokens: maxTokens
+            max_tokens: maxTokens,
+            model: getSelectedGeminiModel()
         }
     })
 

@@ -4,6 +4,7 @@ import re
 from pydantic import BaseModel, Field, field_validator
 from typing import Dict, List, Optional, Any
 from enum import Enum
+from constants import GEMINI_MODEL_IDS
 
 
 class ProcessingMode(str, Enum):
@@ -16,36 +17,49 @@ class MessageModel(BaseModel):
     content: str
 
 
-class ChatRequest(BaseModel):
-    messages: List[MessageModel]
+class ModelSelectionRequest(BaseModel):
     model: Optional[str] = None
+
+    @field_validator("model")
+    @classmethod
+    def validate_model(cls, value):
+        if value is None or not value.strip():
+            return None
+        normalized = value.strip()
+        if normalized not in GEMINI_MODEL_IDS:
+            raise ValueError("Unsupported Gemini model selection")
+        return normalized
+
+
+class ChatRequest(ModelSelectionRequest):
+    messages: List[MessageModel]
     temperature: Optional[float] = None
     max_tokens: Optional[int]
     timeout: Optional[int]
     target_language: Optional[str] = None
 
 
-class TranslationRequest(BaseModel):
+class TranslationRequest(ModelSelectionRequest):
     text: str
     target_language: str
     max_tokens: Optional[int] = 8192
     timeout: Optional[int] = 120
 
 
-class FileNameRequest(BaseModel):
+class FileNameRequest(ModelSelectionRequest):
     filename: str
     processing_mode: ProcessingMode = ProcessingMode.AUDIO
     original_name: Optional[str] = None
     keep_source_media: bool = False
 
 
-class VideoLinkRequest(BaseModel):
+class VideoLinkRequest(ModelSelectionRequest):
     url: str
     processing_mode: ProcessingMode = ProcessingMode.AUDIO
     keep_source_media: bool = False
 
 
-class OutputRecordRequest(BaseModel):
+class OutputRecordRequest(ModelSelectionRequest):
     processing_mode: ProcessingMode = ProcessingMode.AUDIO
     transcript: Any
     generated_content: str

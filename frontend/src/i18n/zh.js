@@ -236,6 +236,18 @@ export default {
             title: '外观',
             darkMode: '深色模式',
             darkModeTip: '在整个应用中使用深色配色。在你手动选择之前，将跟随系统设置。'
+        },
+        models: {
+            title: 'Gemini 模型',
+            description: '选择 AI-Media2Doc 在新转写、视频分析、翻译、文档生成和聊天请求中使用的 Gemini 模型。',
+            modelLabel: '新任务使用的模型',
+            availableCount: '可选 {count} 个支持音频和视频的 Gemini 模型',
+            appliesTo: '此选择保存在当前浏览器中，并随每个新请求发送。系统会先尝试所选模型，失败时再使用已配置的备用服务。正在运行的任务会继续使用启动时的模型。',
+            quotaNote: 'Google AI Studio 的模型访问权限和配额取决于项目及方案。此列表仅显示支持上传音频和视频的通用模型；实时专用及仅音频模型不属于此组合流程。',
+            notConfigured: '后端尚未配置 Gemini。请先添加 Gemini API 密钥以启用模型选择。',
+            loadFailed: '无法读取 Gemini 模型选项。',
+            saveFailed: '无法在此浏览器中保存模型选择。',
+            saved: 'Gemini 模型选择已保存。'
         }
     }
 }

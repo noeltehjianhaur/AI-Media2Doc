@@ -1,5 +1,6 @@
 import httpService from './http'
 import { APIResponse, ProcessingMode } from './types'
+import { getSelectedGeminiModel } from './geminiModelsService'
 
 export interface LinkTaskResponse {
     task_id: string
@@ -19,7 +20,12 @@ export const submitLinkTask = async (
     const response = await httpService.request<APIResponse<LinkTaskResponse>>({
         url: '/api/v1/link/transcription-tasks',
         method: 'POST',
-        data: { url, processing_mode: processingMode, keep_source_media: keepSourceMedia }
+        data: {
+            url,
+            processing_mode: processingMode,
+            keep_source_media: keepSourceMedia,
+            model: getSelectedGeminiModel()
+        }
     })
 
     if (!response.success || !response.data) {

@@ -1,6 +1,8 @@
 # -*- coding: UTF-8 -*-
 from fastapi import APIRouter, BackgroundTasks
 import base64
+import mimetypes
+import os
 import time
 import uuid
 import requests
@@ -27,17 +29,27 @@ TRANSCRIPTION_PROMPT = (
 )
 
 
-def get_asr_providers():
+def get_asr_providers(selected_model=None):
     """Ordered ASR providers: Gemini first, OpenRouter as fallback."""
-    return [
-        (item["name"], item["base_url"], item["api_key"], item["model"])
-        for item in get_model_candidates("audio")
-    ]
+    return get_model_candidates("audio", selected_model=selected_model)
 
 
-def transcribe_audio(filename):
+def _usage_metadata(response):
+    usage = getattr(response, "usage_metadata", None)
+    if usage is None:
+        return {}
+    if hasattr(usage, "model_dump"):
+        return usage.model_dump(exclude_none=True)
+    return {
+        key: value
+        for key, value in vars(usage).items()
+        if not key.startswith("_") and value is not None
+    }
+
+
+def transcribe_audio(filename, selected_model=None):
     """Download the uploaded MP3 from object storage and transcribe it via the LLM providers."""
-    providers = get_asr_providers()
+    providers = get_asr_providers(selected_model)
     if not providers:
         raise ExternalServiceException(
             "ASR",
@@ -47,41 +59,64 @@ def transcribe_audio(filename):
     download_url = generate_download_url(filename)
     audio_response = requests.get(download_url, timeout=120)
     audio_response.raise_for_status()
-    audio_data = base64.b64encode(audio_response.content).decode("ascii")
-
-    messages = [
+    audio_bytes = audio_response.content
+    mime_type = mimetypes.guess_type(filename)[0] or "audio/mpeg"
+    audio_format = "wav" if os.path.splitext(filename)[1].lower() == ".wav" else "mp3"
+    audio_data = base64.b64encode(audio_bytes).decode("ascii")
+    openai_messages = [
         {
             "role": "user",
             "content": [
                 {"type": "text", "text": TRANSCRIPTION_PROMPT},
                 {
                     "type": "input_audio",
-                    "input_audio": {"data": audio_data, "format": "mp3"},
+                    "input_audio": {"data": audio_data, "format": audio_format},
                 },
             ],
         }
     ]
 
     last_error = None
-    for provider_name, base_url, api_key, model_id in providers:
+    for provider in providers:
+        provider_name = provider["name"]
+        model_id = provider["model"]
         for attempt in range(3):
             try:
                 with model_request_slot:
-                    response = OpenAI(
-                        base_url=base_url,
-                        api_key=api_key,
-                        max_retries=0,
-                    ).chat.completions.create(
-                        model=model_id, messages=messages, timeout=90
-                    )
-                text = (response.choices[0].message.content or "").strip()
+                    if provider["provider"] == "gemini":
+                        try:
+                            from google import genai
+                            from google.genai import types
+                        except ImportError as error:
+                            raise ExternalServiceException(
+                                "ASR", "google-genai is not installed"
+                            ) from error
+
+                        response = genai.Client(api_key=provider["api_key"]).models.generate_content(
+                            model=model_id,
+                            contents=[
+                                types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
+                                TRANSCRIPTION_PROMPT,
+                            ],
+                        )
+                        text = (response.text or "").strip()
+                        usage_data = _usage_metadata(response)
+                    else:
+                        response = OpenAI(
+                            base_url=provider["base_url"],
+                            api_key=provider["api_key"],
+                            max_retries=0,
+                        ).chat.completions.create(
+                            model=model_id, messages=openai_messages, timeout=90
+                        )
+                        text = (response.choices[0].message.content or "").strip()
+                        usage = getattr(response, "usage", None)
+                        usage_data = usage.model_dump(exclude_none=True) if usage else {}
                 if not text:
                     raise ExternalServiceException(
                         "ASR",
                         "No spoken text was detected in the extracted audio",
                     )
-                usage = getattr(response, "usage", None)
-                usage_data = usage.model_dump(exclude_none=True) if usage else {}
                 return text, {
                     "provider": provider_name,
                     "model": model_id,
@@ -111,6 +146,7 @@ def create_transcription_record(
     original_name=None,
     source_url=None,
     keep_source_media=False,
+    model=None,
 ):
     if (
         ProcessingMode(processing_mode) == ProcessingMode.AUDIO_VIDEO
@@ -130,6 +166,7 @@ def create_transcription_record(
         "source_url": source_url,
         "filename": filename,
         "keep_source_media": keep_source_media,
+        "model": model,
         "created_at": int(time.time()),
     }
     return task_id
@@ -144,11 +181,12 @@ def run_transcription_task(task_id, filename):
             visual_analysis, usage = analyze_video(
                 filename=filename or None,
                 source_url=None if filename else task.get("source_url"),
+                selected_model=task.get("model"),
             )
             task["visual_analysis"] = visual_analysis
             task["text"] = visual_analysis["segments"]
         else:
-            task["text"], usage = transcribe_audio(filename)
+            task["text"], usage = transcribe_audio(filename, task.get("model"))
         task["usage"] = usage
         task["status"] = "completed"
         task["completed_at"] = int(time.time())
@@ -192,6 +230,7 @@ async def create_transcription_task(
             processing_mode=request.processing_mode,
             original_name=request.original_name,
             keep_source_media=request.keep_source_media,
+            model=request.model,
         )
         background_tasks.add_task(run_transcription_task, task_id, request.filename)
 

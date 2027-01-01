@@ -114,10 +114,12 @@ def _usage_metadata(response) -> Dict[str, Any]:
 
 
 def analyze_video(
-    filename: Optional[str] = None, source_url: Optional[str] = None
+    filename: Optional[str] = None,
+    source_url: Optional[str] = None,
+    selected_model: Optional[str] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Analyze an uploaded video or supported public URL with the native Gemini API."""
-    candidates = get_model_candidates("video")
+    candidates = get_model_candidates("video", selected_model=selected_model)
     if not candidates:
         raise ExternalServiceException("Gemini video", "Gemini credentials are not configured")
 

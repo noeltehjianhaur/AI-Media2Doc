@@ -47,6 +47,10 @@
                         <el-icon><DataAnalysis /></el-icon>
                         <span>{{ t('settings.providerUsage') }}</span>
                     </li>
+                    <li :class="{ active: activeMenu === 'models' }" @click="activeMenu = 'models'">
+                        <el-icon><Cpu /></el-icon>
+                        <span>{{ t('settings.models.title') }}</span>
+                    </li>
                     <li :class="{ active: activeMenu === 'about' }" @click="activeMenu = 'about'">
                         <el-icon>
                             <InfoFilled />
@@ -68,6 +72,7 @@
                     <SettingsAbout v-if="activeMenu === 'about'" />
                     <SettingsConnectivity v-if="activeMenu === 'connectivity'" />
                     <SettingsProviderUsage v-if="activeMenu === 'providerUsage'" />
+                    <SettingsGeminiModels v-if="activeMenu === 'models'" />
                 </div>
             </div>
         </div>
@@ -76,7 +81,7 @@
 
 <script setup>
 import { ref, watch, defineProps, defineEmits } from 'vue'
-import { Lock, Picture, Setting, InfoFilled, Link, ChatLineSquare, DataAnalysis, Moon } from '@element-plus/icons-vue'
+import { Lock, Picture, Setting, InfoFilled, Link, ChatLineSquare, DataAnalysis, Moon, Cpu } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import SettingsLanguage from './SettingsLanguage.vue'
 import SettingsAppearance from './SettingsAppearance.vue'
@@ -86,6 +91,7 @@ import SettingsOther from './SettingsOther.vue'
 import SettingsAbout from './SettingsAbout.vue'
 import SettingsConnectivity from './SettingsConnectivity.vue'
 import SettingsProviderUsage from './SettingsProviderUsage.vue'
+import SettingsGeminiModels from './SettingsGeminiModels.vue'
 
 const { t } = useI18n()
 
@@ -115,6 +121,7 @@ const menuTitleKeys = {
     other: 'settings.other',
     connectivity: 'settings.connectivity',
     providerUsage: 'settings.providerUsage',
+    models: 'settings.models.title',
     about: 'settings.about'
 }
 

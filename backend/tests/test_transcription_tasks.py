@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from models import ProcessingMode
@@ -44,6 +45,41 @@ class TranscriptionTaskTests(unittest.TestCase):
         response = __import__("asyncio").run(audio.get_transcription_task(task_id))
 
         self.assertEqual(response.data["error"], "ASR: No spoken text was detected")
+
+    def test_audio_transcription_uses_the_selected_gemini_model(self):
+        provider = {
+            "provider": "gemini",
+            "name": "Google Gemini",
+            "model": "gemini-3.6-flash",
+            "api_key": "test-key",
+        }
+        response = SimpleNamespace(
+            content=b"audio-bytes",
+            raise_for_status=lambda: None,
+        )
+
+        with (
+            patch("routers.audio.generate_download_url", return_value="https://audio.example/file"),
+            patch("routers.audio.requests.get", return_value=response),
+            patch("routers.audio.get_model_candidates", return_value=[provider]) as candidates,
+            patch("google.genai.Client") as client_factory,
+        ):
+            client_factory.return_value.models.generate_content.return_value = SimpleNamespace(
+                text="spoken words",
+                usage_metadata=None,
+            )
+            text, usage = audio.transcribe_audio(
+                "temporary/task/source.mp3",
+                selected_model="gemini-3.6-flash",
+            )
+
+        candidates.assert_called_once_with("audio", selected_model="gemini-3.6-flash")
+        client_factory.assert_called_once_with(api_key="test-key")
+        request = client_factory.return_value.models.generate_content.call_args.kwargs
+        self.assertEqual(request["model"], "gemini-3.6-flash")
+        self.assertEqual(request["contents"][1], audio.TRANSCRIPTION_PROMPT)
+        self.assertEqual(text, "spoken words")
+        self.assertEqual(usage["model"], "gemini-3.6-flash")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import httpService from './http'
+import { getSelectedGeminiModel } from './geminiModelsService'
 import { APIResponse, SubmitAsrTaskResponse, QueryASRTaskResponse, AudioTaskResult, ProcessingMode, TaskStatus } from './types'
 
 /**
@@ -20,7 +21,8 @@ export const submitAsrTask = async (
         filename,
         processing_mode: processingMode,
         original_name: originalName,
-        keep_source_media: keepSourceMedia
+        keep_source_media: keepSourceMedia,
+        model: getSelectedGeminiModel()
       }
     })
 

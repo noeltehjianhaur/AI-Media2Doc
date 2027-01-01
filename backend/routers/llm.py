@@ -7,17 +7,22 @@ import time
 import env
 from core.response import success_response, APIResponse
 from models import ChatRequest, TranslationRequest
-from services.model_routing import get_model_candidates, is_retryable_error, model_request_slot
+from services.model_routing import (
+    get_gemini_model_settings,
+    get_model_candidates,
+    is_retryable_error,
+    model_request_slot,
+)
 from core.exceptions import ExternalServiceException
 
 router = APIRouter(prefix="/llm", tags=["LLM"])
 
 
-def create_completion(messages, timeout, max_tokens=None):
+def create_completion(messages, timeout, max_tokens=None, model=None):
     """Try configured providers in order: Gemini, then OpenRouter."""
     providers = [
         (item["name"], item["base_url"], item["api_key"], item["model"])
-        for item in get_model_candidates("text")
+        for item in get_model_candidates("text", selected_model=model)
     ]
 
     last_error = None
@@ -55,6 +60,15 @@ def completion_data(response):
     }
 
 
+@router.get("/models", response_model=APIResponse)
+async def gemini_models():
+    """List Gemini models that can be selected in the app."""
+    return success_response(
+        data=get_gemini_model_settings(),
+        message="Gemini model settings loaded",
+    )
+
+
 @router.post("/completions", response_model=APIResponse)
 async def default_chat(request: ChatRequest):
     """默认聊天接口"""
@@ -63,7 +77,7 @@ async def default_chat(request: ChatRequest):
         for message in request.messages
     ]
 
-    response = create_completion(messages, timeout=120)
+    response = create_completion(messages, timeout=120, model=request.model)
     return success_response(
         data=completion_data(response),
         message="Chat completed successfully",
@@ -94,6 +108,7 @@ async def generate_markdown_text(request: ChatRequest):
         messages,
         timeout=request.timeout,
         max_tokens=request.max_tokens,
+        model=request.model,
     )
 
     return success_response(
@@ -121,6 +136,7 @@ async def translate_text(request: TranslationRequest):
         messages,
         timeout=request.timeout,
         max_tokens=request.max_tokens,
+        model=request.model,
     )
 
     return success_response(

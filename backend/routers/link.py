@@ -223,6 +223,7 @@ async def create_link_transcription_task(
             original_name=url,
             source_url=url,
             keep_source_media=request.keep_source_media,
+            model=request.model,
         )
         background_tasks.add_task(run_link_transcription_task, task_id, url)
 

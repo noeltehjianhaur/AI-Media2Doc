@@ -26,7 +26,7 @@ class LinkModeTests(unittest.TestCase):
             link.run_link_transcription_task(task_id, url)
 
         download.assert_not_called()
-        analyze.assert_called_once_with(filename=None, source_url=url)
+        analyze.assert_called_once_with(filename=None, source_url=url, selected_model=None)
 
     def test_audio_mode_requests_mp3(self):
         with patch("routers.link._download_with_ytdlp", return_value=b"audio") as download:

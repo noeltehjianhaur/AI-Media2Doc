@@ -31,7 +31,12 @@ def _generate_title(request: OutputRecordRequest) -> str:
         f"{str(request.transcript)[:8000]}"
     )
     try:
-        response = create_completion([{"role": "user", "content": prompt}], timeout=60, max_tokens=40)
+        response = create_completion(
+            [{"role": "user", "content": prompt}],
+            timeout=60,
+            max_tokens=40,
+            model=request.model,
+        )
         title = (response.choices[0].message.content or "").strip().strip('"')
         if any(char.isalnum() for char in title) and title.lower() not in (
             "untitled", "untitled record", "summary", "transcript"

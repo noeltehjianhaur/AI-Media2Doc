@@ -236,6 +236,18 @@ export default {
             title: 'Appearance',
             darkMode: 'Dark mode',
             darkModeTip: 'Use a dark colour scheme across the app. Until you choose, the app follows your system setting.'
+        },
+        models: {
+            title: 'Gemini model',
+            description: 'Choose which Gemini model AI-Media2Doc uses for new transcription, video analysis, translation, document generation and chat requests.',
+            modelLabel: 'Model for new tasks',
+            availableCount: '{count} audio and video capable Gemini models available',
+            appliesTo: 'This choice is saved in this browser and sent with each new request. The selected model is tried first, followed by configured provider fallbacks when available. Running tasks keep the model they started with.',
+            quotaNote: 'Google AI Studio access and quota vary by project and tier. This list includes general models that accept uploaded audio and video; live-only and audio-only models are excluded from this combined workflow.',
+            notConfigured: 'Gemini is not configured on this backend. Add a Gemini API key to enable Gemini model selection.',
+            loadFailed: 'Could not load Gemini model choices.',
+            saveFailed: 'Could not save the model choice in this browser.',
+            saved: 'Gemini model choice saved.'
         }
     }
 }

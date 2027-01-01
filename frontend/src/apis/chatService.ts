@@ -1,5 +1,6 @@
 import httpService from './http'
 import { ChatMessage, APIResponse, ChatResponse } from './types'
+import { getSelectedGeminiModel } from './geminiModelsService'
 
 /**
  * 发送聊天消息
@@ -15,6 +16,7 @@ export const sendChatMessage = async (messages: ChatMessage[]): Promise<ChatMess
         messages,
         max_tokens: 8192,
         timeout: 120,
+        model: getSelectedGeminiModel()
       }
     })
     

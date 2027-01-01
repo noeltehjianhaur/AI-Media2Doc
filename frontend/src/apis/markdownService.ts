@@ -1,6 +1,7 @@
 import httpService from './http'
 import { APIResponse, ChatResponse } from './types'
 import { buildGenerationPrompt, DEFAULT_LANGUAGE_1, DEFAULT_LANGUAGE_2 } from '../utils/generationConfig'
+import { getSelectedGeminiModel } from './geminiModelsService'
 
 /**
  * 根据文本生成Markdown内容
@@ -48,7 +49,8 @@ export const generateMarkdownResult = async (text: string, contentStyle: string,
           },
         ],
         max_tokens: maxTokens,
-        timeout: timeout
+        timeout: timeout,
+        model: getSelectedGeminiModel()
       }
     })
 
